@@ -41,7 +41,17 @@ class UserController extends Controller
         auth()->logout();
         return redirect('/');
     }
-        
-
-
+    
+public function Nsignup()
+{
+    return view('signup');
+}
+public function Nlogin()
+{
+    return view('login');
+}    
+public function index()
+{
+    return view('index');
+}
 }

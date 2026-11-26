@@ -15,16 +15,20 @@ $posts = [];
      //uses relationship to get posts for logged in user    
 if(auth()->check()){
  $posts = auth()->user()->posts()->latest()->get();
+ return view('home', ['posts'=>$posts]);
 }
-
 //below uses no relationship, just gets all posts
 //$posts = Post::where('user_id', auth()->id())->get();
-    return view('home', ['posts'=>$posts]);
+    return view('index');
 });
 
 Route::post('/register',[UserController::class, 'register']);
 Route::post('/login',[UserController::class, 'login']);
 Route::post('/logout',[UserController::class, 'logout']);
+
+Route::get('/index', [UserController::class, 'index']);
+Route::get('/signup', [UserController::class, 'Nsignup']);
+Route::get('/login', [UserController::class, 'Nlogin']);
 
 //blogpost related routes
 Route::post('/create-post',[PostController::class, 'createPost']);
