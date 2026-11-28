@@ -6,6 +6,37 @@ use App\Http\Controllers\PostController;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
+use App\Http\Controllers\MemberProfileController;
+
+
+
+
+//verify stuff
+Auth::routes(['verify' => true]);
+Route::get('/email/verify', function () {
+    return view('auth.verify-email'); // or redirect('/') if you don't have a separate notice view yet
+})->middleware('auth')->name('verification.notice');
+
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    return redirect('/membermodule'); // or wherever you want them to land after verifying
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+Route::post('/email/verification-notification', function (Request $request) {
+    $request->user()->sendEmailVerificationNotification();
+
+    return back()->with('message', 'Verification link sent!');
+})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+
+//member profile routes
+Route::middleware('auth')->group(function () {
+    Route::get('/onboarding/profile', [MemberProfileController::class, 'create'])->name('profile.create');
+    Route::post('/onboarding/profile', [MemberProfileController::class, 'store'])->name('profile.store');
+});
+
 
 
 
@@ -26,6 +57,8 @@ Route::post('/register',[UserController::class, 'register']);
 Route::post('/login',[UserController::class, 'login']);
 Route::post('/logout',[UserController::class, 'logout']);
 
+Route::get('/membermodule', [YourController::class, 'membermodule'])
+    ->name('membermodule');
 Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);

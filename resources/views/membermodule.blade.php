@@ -516,10 +516,10 @@
 
         <div class="topbar-right">
             <div class="admin-meta">
-                <div class="admin-name">Admin Account</div>
-                <div class="admin-role">Org Administrator</div>
+                <div class="admin-name">{{ $currentUserProfileName }}</div>
+                <div class="admin-role">{{ $currentUserRoles }}</div>
             </div>
-            <div class="avatar-circle">AD</div>
+            <div class="avatar-circle">{{ $initials }}</div>
         </div>
     </header>
 
@@ -585,7 +585,7 @@
                 <div class="stat-card">
                     <div class="stat-label">Verified Members</div>
                     <div class="stat-value-row">
-                        <span class="stat-number">—</span>
+                        <span class="stat-number">{{ $totalVerifiedMembers }}</span>
                         <span class="stat-note">Cleared</span>
                     </div>
                 </div>
@@ -593,7 +593,7 @@
                 <div class="stat-card">
                     <div class="stat-label">Pending Verification</div>
                     <div class="stat-value-row">
-                        <span class="stat-number">—</span>
+                        <span class="stat-number">{{ $totalunverifiedMembers }}</span>
                         <span class="stat-note">Review</span>
                     </div>
                 </div>
@@ -601,31 +601,98 @@
                 <div class="stat-card">
                     <div class="stat-label">Officers &amp; Leads</div>
                     <div class="stat-value-row">
-                        <span class="stat-number">—</span>
+                        <span class="stat-number">{{ $totalHigherUps }}</span>
                         <span class="stat-note">Assigned</span>
                     </div>
                 </div>
             </section>
 
             <!-- [COMMENT 15: SEARCH, DROPDOWN FILTERS & QUICK CHIPS] -->
-            <section class="filter-card" aria-label="Member filters">
-                <div class="filter-row">
-                    <input type="text" class="filter-search" placeholder="Search by name, student ID, program, or email...">
-                    <select class="filter-select" aria-label="Filter by status">
-                        <option value="">Status: All Records</option>
-                    </select>
-                    <select class="filter-select" aria-label="Filter by unit or role">
-                        <option value="">Role / Unit: All</option>
-                    </select>
-                </div>
+           <section class="filter-card" aria-label="Member filters">
+    <form action="{{ url('/membermodule') }}" method="GET">
+        <div class="filter-row">
 
-                <div class="chip-row">
-                    <button type="button" class="chip active">All Members</button>
-                    <button type="button" class="chip">Officers</button>
-                    <button type="button" class="chip">Program 1</button>
-                    <button type="button" class="chip">Program 2</button>
-                </div>
-            </section>
+            <input
+                type="text"
+                name="search"
+                class="filter-search"
+                placeholder="Search by name, student ID, program, or email..."
+                value="{{ $searchQuery }}"
+            >
+
+            <button type="submit" class="filter-select">
+                Search
+            </button>
+
+            <select class="filter-select" aria-label="Filter by unit or role">
+                <option value="">Role / Unit: All</option>
+            </select>
+
+        </div>
+    </form>
+
+    <div class="chip-row">
+    <button type="button" id="allMembers" class="chip active">All Members</button>
+    <button type="button" id="officers" class="chip">Officers</button>
+    <button type="button" id="treasurer" class="chip">Treasurer</button>
+    <button type="button" id="members" class="chip">Members</button>
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const chips = document.querySelectorAll('.chip-row .chip');
+    const searchInput = document.getElementById('searchInput'); // change to your actual search input ID if different
+    const rows = Array.from(document.querySelectorAll('section.table-card tbody tr'))
+        .filter(row => !row.querySelector('.empty-state'));
+
+    let activeRoleFilter = 'all';
+
+    // Map button IDs to role matching logic
+    const roleMatchers = {
+        allMembers: () => true,
+        officers: (role) => role.includes('officer') || role.includes('committee head') || role.includes('secretary'),
+        treasurer: (role) => role.includes('treasurer'),
+        members: (role) => role === 'member' || role.includes('member'),
+    };
+
+    function applyFilters() {
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const role = (row.dataset.role || 'member').toLowerCase();
+            const text = row.textContent.toLowerCase();
+
+            const matchesChip = roleMatchers[activeRoleFilter]
+                ? roleMatchers[activeRoleFilter](role)
+                : true;
+            const matchesSearch = !query || text.includes(query);
+
+            const show = matchesChip && matchesSearch;
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        const countLabel = document.querySelector('.pagination-bar span');
+        if (countLabel) {
+            countLabel.textContent = `Showing ${visibleCount} results`;
+        }
+    }
+
+    chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            chips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            activeRoleFilter = chip.id;
+            applyFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+    }
+});
+</script>
+</div>
+</section>
 
             <!-- [COMMENT 16: ROSTER TABLE & PAGINATION] -->
 <section class="table-card" aria-label="Members table">
@@ -643,7 +710,7 @@
         </thead>
        <tbody>
     @forelse ($profiles as $profile)
-        <tr>
+        <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
             <td><input type="checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
             <td>
                 <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
