@@ -5,7 +5,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use App\Models\User;
 use app\Models\Post;
-
+use App\Models\MemberProfile;
 
 class UserController extends Controller
 {
@@ -54,4 +54,20 @@ public function index()
 {
     return view('index');
 }
+
+
+
+public function membermodule()
+{
+    $profiles = MemberProfile::with('user')->get();
+    $totalMembers = MemberProfile::count();
+
+
+
+    return view('membermodule', compact('profiles', 'totalMembers'));
+}
+
+
+
+
 }

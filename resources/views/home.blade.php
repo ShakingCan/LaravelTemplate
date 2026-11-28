@@ -13,6 +13,7 @@
     <form action="/logout" method="POST">
         @csrf
         <button name="logout" type="submit">Logout</button>
+        <a href = "/membermodule">Member Module</a>
     </form>
 
     <div style="border: 3px solid black;">

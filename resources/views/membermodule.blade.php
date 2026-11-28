@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Directory &amp; Roster — SITE Org</title>
+    <style>
+        /* =====================================================================
+           [COMMENT 1: GLOBAL RESET & BASE THEME TOKENS]
+           Matches your existing #f4f6f9 background, #2563eb primary accent,
+           and Arial font family.
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =====================================================================
+           [COMMENT 2: TOP GLOBAL HEADER BAR]
+           Holds the brand logo/link on the left, global search in the center,
+           and notification / current admin profile on the right.
+           ===================================================================== */
+        .topbar {
+            height: 64px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #111827;
+            flex-shrink: 0;
+        }
+
+        .logo-box {
+            width: 38px;
+            height: 38px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .topbar-search {
+            flex: 1;
+            max-width: 520px;
+        }
+
+        .topbar-search input {
+            width: 100%;
+            padding: 8px 14px;
+            background-color: #f4f6f9;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1f2937;
+        }
+
+        .topbar-search input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .admin-meta {
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        .admin-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .admin-role {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background-color: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =====================================================================
+           [COMMENT 3: APP SHELL (LEFT SIDEBAR + MAIN CONTENT WORKSPACE)]
+           Splits the viewport into a fixed-width sidebar on the left and a
+           scrollable main workspace on the right.
+           ===================================================================== */
+        .app-shell {
+            display: flex;
+            flex: 1;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* =====================================================================
+           [COMMENT 4: LEFT SIDEBAR NAVIGATION]
+           Contains section labels, module links (with "Members" active),
+           active term indicator, and logout action.
+           ===================================================================== */
+        .sidebar {
+            width: 230px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .nav-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9ca3af;
+            padding: 0 10px;
+            margin-bottom: 8px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .nav-link:hover {
+            background-color: #f4f6f9;
+            color: #111827;
+        }
+
+        .nav-link.active {
+            background-color: #eff6ff;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .logout-link {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* =====================================================================
+           [COMMENT 5: MAIN WORKSPACE AREA]
+           Holds the page header, KPI summary cards, filter/search toolbar,
+           roster table container, and pagination bar.
+           ===================================================================== */
+        .main-content {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* =====================================================================
+           [COMMENT 6: PAGE HEADER & PRIMARY ACTION BUTTONS]
+           Title, subtitle, and top-right actions (Batch Actions, Export, Add).
+           ===================================================================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .term-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #2563eb;
+            background-color: #eff6ff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+        }
+
+        .btn:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* =====================================================================
+           [COMMENT 7: KPI SUMMARY STAT CARDS]
+           Four-column grid for high-level roster metrics.
+           ===================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .stat-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .stat-note {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        /* =====================================================================
+           [COMMENT 8: FILTER BAR & SEGMENT PILLS]
+           Search input, dropdown filters, and quick category/program chips.
+           ===================================================================== */
+        .filter-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-search {
+            flex: 1;
+            min-width: 240px;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .filter-select {
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 13px;
+            background-color: #ffffff;
+            color: #374151;
+            min-width: 170px;
+        }
+
+        .filter-search:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .chip-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #e5e7eb;
+            background-color: #f4f6f9;
+            color: #374151;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* =====================================================================
+           [COMMENT 9: MEMBER DIRECTORY TABLE & PAGINATION]
+        
+           ===================================================================== */
+        .table-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 13px;
+            color: #374151;
+            vertical-align: middle;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 44px 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .pagination-bar {
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12px;
+            color: #6b7280;
+            background-color: #ffffff;
+        }
+
+        .page-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .page-btn {
+            padding: 5px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #374151;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         [COMMENT 10: TOP NAVBAR MARKUP]
+         Brand logo linking to /index, search input, and admin account slot.
+         ===================================================================== -->
+    <header class="topbar">
+        <a href="/index" class="brand">
+            <div class="logo-box">&lt;/&gt;</div>
+            <span class="brand-name">SITE Org</span>
+        </a>
+
+        <div class="topbar-search">
+            <input type="text" placeholder="Search members, records, or roles..." aria-label="Global search">
+        </div>
+
+        <div class="topbar-right">
+            <div class="admin-meta">
+                <div class="admin-name">Admin Account</div>
+                <div class="admin-role">Org Administrator</div>
+            </div>
+            <div class="avatar-circle">AD</div>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <!-- =================================================================
+             [COMMENT 11: LEFT SIDEBAR MARKUP]
+             Navigation links for your org modules; swap hrefs to match routes.
+             ================================================================= -->
+        <aside class="sidebar">
+            <div>
+                <div class="nav-section-label">Operations</div>
+                <ul class="nav-list">
+                    <li><a href="#" class="nav-link">Dashboard</a></li>
+                    <li><a href="#" class="nav-link active">Members</a></li>
+                    <li><a href="#" class="nav-link">Roles &amp; Officers</a></li>
+                    <li><a href="#" class="nav-link">Events &amp; Calendar</a></li>
+                    <li><a href="#" class="nav-link">Meeting Minutes</a></li>
+                    <li><a href="#" class="nav-link">Announcements</a></li>
+                    <li><a href="#" class="nav-link">Financial Tracking</a></li>
+                    <li><a href="#" class="nav-link">Academic Terms</a></li>
+                    <li><a href="#" class="nav-link">Audit Logs</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div>Active Term Slot</div>
+                <a href="/login" class="logout-link">Log Out</a>
+            </div>
+        </aside>
+
+        <!-- =================================================================
+             [COMMENT 12: MAIN CONTENT WORKSPACE MARKUP]
+             Header, 4 stat cards, filter controls, and empty roster table.
+             ================================================================= -->
+        <main class="main-content">
+
+            <!-- [COMMENT 13: PAGE TITLE & ACTION BUTTONS] -->
+            <div class="page-header">
+                <div>
+                    <span class="term-pill">ORGANIZATION ROSTER</span>
+                    <h1 class="page-title">Member Directory &amp; Roster</h1>
+                    <p class="page-subtitle">Manage member profiles, roles, program info, and verification status.</p>
+                </div>
+
+                <div class="header-actions">
+                    <button type="button" class="btn">Batch Actions</button>
+                    <button type="button" class="btn">Export</button>
+                    <a href="#" class="btn btn-primary">+ Add Member</a>
+                </div>
+            </div>
+
+            <!-- [COMMENT 14: KPI METRIC CARDS] -->
+            <!-- Replace placeholder dashes/numbers with controller variables later -->
+            <section class="stats-grid" aria-label="Roster summary">
+                <div class="stat-card">
+                    <div class="stat-label">Total Members</div>
+                    <div class="stat-value-row">
+                        <span class="stat-number">{{ $totalMembers }}</span>
+                        <span class="stat-note">Total</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Verified Members</div>
+                    <div class="stat-value-row">
+                        <span class="stat-number">—</span>
+                        <span class="stat-note">Cleared</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Pending Verification</div>
+                    <div class="stat-value-row">
+                        <span class="stat-number">—</span>
+                        <span class="stat-note">Review</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Officers &amp; Leads</div>
+                    <div class="stat-value-row">
+                        <span class="stat-number">—</span>
+                        <span class="stat-note">Assigned</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- [COMMENT 15: SEARCH, DROPDOWN FILTERS & QUICK CHIPS] -->
+            <section class="filter-card" aria-label="Member filters">
+                <div class="filter-row">
+                    <input type="text" class="filter-search" placeholder="Search by name, student ID, program, or email...">
+                    <select class="filter-select" aria-label="Filter by status">
+                        <option value="">Status: All Records</option>
+                    </select>
+                    <select class="filter-select" aria-label="Filter by unit or role">
+                        <option value="">Role / Unit: All</option>
+                    </select>
+                </div>
+
+                <div class="chip-row">
+                    <button type="button" class="chip active">All Members</button>
+                    <button type="button" class="chip">Officers</button>
+                    <button type="button" class="chip">Program 1</button>
+                    <button type="button" class="chip">Program 2</button>
+                </div>
+            </section>
+
+            <!-- [COMMENT 16: ROSTER TABLE & PAGINATION] -->
+<section class="table-card" aria-label="Members table">
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 36px;"><input type="checkbox" aria-label="Select all members"></th>
+                <th>Member Details</th>
+                <th>Student ID</th>
+                <th>Program &amp; Section</th>
+                <th>Position / Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+       <tbody>
+    @forelse ($profiles as $profile)
+        <tr>
+            <td><input type="checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
+            <td>
+                <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
+                <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
+            </td>
+            <td>{{ $profile->student_number ?? '—' }}</td>
+            <td>{{ $profile->course_year ?? '—' }} {{ $profile->section ? '- ' . $profile->section : '' }}</td>
+            <td>{{ $profile->roles ?? 'Member' }}</td>
+            <td>Active</td>
+            <td>
+                <a href="#" class="btn">View</a>
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="7" class="empty-state">
+                No member records found in <code>member_profiles</code>.
+            </td>
+        </tr>
+    @endforelse
+</tbody>
+    </table>
+
+    <div class="pagination-bar">
+        <span>Showing {{ $profiles->count() }} results</span>
+        <div class="page-buttons">
+            <button type="button" class="page-btn" disabled>Previous</button>
+            <button type="button" class="page-btn active">1</button>
+            <button type="button" class="page-btn" disabled>Next</button>
+        </div>
+    </div>
+</section>
+
+        </main>
+    </div>
+
+</body>
+</html>

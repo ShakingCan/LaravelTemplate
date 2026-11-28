@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class MemberProfile extends Model
+{
+    protected $fillable = [
+    'user_id',
+    'roles',
+    'student_number',
+    'course_year',
+    'section',
+    'contact_number',
+    'bio',
+];
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+    
+}

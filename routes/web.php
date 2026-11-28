@@ -29,6 +29,7 @@ Route::post('/logout',[UserController::class, 'logout']);
 Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);
+Route::get('/membermodule', [UserController::class, 'membermodule']);
 
 //blogpost related routes
 Route::post('/create-post',[PostController::class, 'createPost']);
