@@ -690,6 +690,10 @@
                             <div><strong>Schedule:</strong> {{ optional($featuredEvent->starts_at)->format('M d, Y · g:i A') ?? 'TBA' }}</div>
                             <div><strong>Venue:</strong> {{ $featuredEvent->venue ?? 'TBA' }}</div>
                             <div><strong>Registration:</strong> {{ $featuredEvent->registered_count }} / {{ $featuredEvent->capacity }} attendees</div>
+                                                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 1px solid #f3f4f6;">
+    <span style="font-size: 11px; font-weight: 700; color: #6b7280;">{{ $featuredEvent->code ?? 'EVT-' . $featuredEvent->id }}</span>
+    <a href="{{ route('events.edit', $featuredEvent) }}" class="btn">Edit Event</a>
+</div>
                         </div>
                     </div>
 
@@ -738,8 +742,10 @@
             @else
                 <section class="events-grid" aria-label="Events list">
                     @forelse ($events as $event)
+                    
                         <article class="event-card">
                             <div>
+                                
                                 <span class="status-pill">{{ ucfirst($event->status) }} &bull; {{ $event->category }}</span>
                                 <h3 class="event-title">{{ $event->title }}</h3>
                                 <p class="event-desc">{{ \Illuminate\Support\Str::limit($event->description, 115) }}</p>
@@ -749,6 +755,10 @@
                                 <div><strong>Venue:</strong> {{ $event->venue ?? 'TBA' }}</div>
                                 <div><strong>Capacity:</strong> {{ $event->registered_count }} / {{ $event->capacity }}</div>
                             </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 1px solid #f3f4f6;">
+    <span style="font-size: 11px; font-weight: 700; color: #6b7280;">{{ $event->code ?? 'EVT-' . $event->id }}</span>
+    <a href="{{ route('events.edit', $event) }}" class="btn">Edit Event</a>
+</div>
                         </article>
                     @empty
                         <div class="empty-state" style="grid-column: 1 / -1;">
