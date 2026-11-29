@@ -77,3 +77,9 @@ Route::post('/create-post',[PostController::class, 'createPost']);
 //Route::get('/delete-post',[PostController::class, 'deletePost']);
 Route::get('/edit-post/{post}',[PostController::class, 'editPost']);
 Route::put('/edit-post/{post}',[PostController::class, 'SaveChanges']);
+
+
+//event related routes 
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+Route::post('/events', [EventController::class, 'store'])->name('events.store');

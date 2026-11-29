@@ -35,8 +35,22 @@ class EventController extends Controller
         }
 
         $events = $query->get();
-        $featuredEvent = Event::where('is_featured', true)->first() ?? $events->first();
+        $now = now();
 
+$featuredEvent = Event::query()
+    ->whereIn('status', ['active', 'ongoing'])
+    ->orderBy('starts_at')
+    ->first()
+    ?? Event::query()
+        ->where('status', 'upcoming')
+        ->where('starts_at', '>=', $now)
+        ->orderBy('starts_at')
+        ->first()
+    ?? Event::query()
+        ->where('is_featured', true)
+        ->orderBy('starts_at')
+        ->first()
+    ?? $events->first();
         $stats = [
             'total'        => Event::count(),
             'upcoming'     => Event::whereIn('status', ['upcoming', 'active'])->count(),
@@ -70,4 +84,8 @@ return view('events.dashboard', compact(
 
        return view('events.dashboard', compact('events', 'featuredEvent', 'stats', 'filter', 'search', 'view'));
     }
+
+
+
+    
 }

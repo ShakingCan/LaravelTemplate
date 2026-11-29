@@ -616,7 +616,7 @@
                        class="btn {{ $view !== 'calendar' ? 'active-view' : '' }}">List View</a>
                     <a href="{{ route('events.index', array_merge(request()->query(), ['view' => 'calendar'])) }}"
                        class="btn {{ $view === 'calendar' ? 'active-view' : '' }}">Calendar Grid</a>
-                    <button type="button" class="btn btn-primary" onclick="alert('Create Event form/modal coming up next!')">+ Create New Event</button>
+                    <a href="{{ route('events.create') }}" class="btn btn-primary">+ Create New Event</a>
                 </div>
             </div>
 
