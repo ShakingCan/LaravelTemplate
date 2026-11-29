@@ -515,12 +515,17 @@
         </div>
 
         <div class="topbar-right">
-            <div class="admin-meta">
-                <div class="admin-name">{{ $currentUserProfileName }}</div>
-                <div class="admin-role">{{ $currentUserRoles }}</div>
-            </div>
-            <div class="avatar-circle">{{ $initials }}</div>
-        </div>
+    <div class="admin-meta">
+        <div class="admin-name">{{ $currentUserProfileName }}</div>
+        <div class="admin-role">{{ $currentUserRoles }}</div>
+    </div>
+    <div class="avatar-circle">{{ $initials }}</div>
+    @if ($currentUserProfileId)
+        <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
+    @else
+        <a href="{{ route('profile.create') }}" class="btn">Complete Profile</a>
+    @endif
+</div>
     </header>
 
     <div class="app-shell">
@@ -534,13 +539,12 @@
                 <ul class="nav-list">
                     <li><a href="#" class="nav-link">Dashboard</a></li>
                     <li><a href="#" class="nav-link active">Members</a></li>
-                    <li><a href="#" class="nav-link">Roles &amp; Officers</a></li>
                     <li><a href="#" class="nav-link">Events &amp; Calendar</a></li>
-                    <li><a href="#" class="nav-link">Meeting Minutes</a></li>
+                    <li><a href="#" class="nav-link">Documents</a></li>
                     <li><a href="#" class="nav-link">Announcements</a></li>
-                    <li><a href="#" class="nav-link">Financial Tracking</a></li>
-                    <li><a href="#" class="nav-link">Academic Terms</a></li>
-                    <li><a href="#" class="nav-link">Audit Logs</a></li>
+                    <li><a href="#" class="nav-link">Reports</a></li>
+                    <li><a href="#" class="nav-link">Settings</a></li>
+             
                 </ul>
             </div>
 
@@ -709,22 +713,22 @@ document.addEventListener('DOMContentLoaded', () => {
             </tr>
         </thead>
        <tbody>
-    @forelse ($profiles as $profile)
-        <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
-            <td><input type="checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
-            <td>
-                <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
-                <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
-            </td>
-            <td>{{ $profile->student_number ?? '—' }}</td>
-            <td>{{ $profile->course_year ?? '—' }} {{ $profile->section ? '- ' . $profile->section : '' }}</td>
-            <td>{{ $profile->roles ?? 'Member' }}</td>
-            <td>Active</td>
-            <td>
-                <a href="#" class="btn">View</a>
-            </td>
-        </tr>
-    @empty
+   @forelse ($profiles as $profile)
+    <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
+        <td><input type="checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
+        <td>
+            <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
+            <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
+        </td>
+        <td>{{ $profile->student_number ?? '—' }}</td>
+        <td>{{ $profile->course_year ?? '—' }} {{ $profile->section ? '- ' . $profile->section : '' }}</td>
+        <td>{{ $profile->roles ?? 'Member' }}</td>
+        <td>Active</td>
+        <td>
+            <a href="{{ route('members.show', $profile->id) }}" class="btn">View</a>
+        </td>
+    </tr>
+@empty
         <tr>
             <td colspan="7" class="empty-state">
                 No member records found in <code>member_profiles</code>.

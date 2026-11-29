@@ -89,6 +89,7 @@ public function membermodule()
 $currentUserFirstNameInitial = strtoupper(substr(explode(' ', $user->name)[0], 0, 1));
 $currentUserLastNameInitial = strtoupper(substr(explode(' ', $user->name)[1] ?? '', 0, 1));
 $currentUserProfileName = $user->name;
+
 $currentUserRoles = $user->memberProfile?->roles ?? 'Member';
 $initials = collect(explode(' ', $currentUserProfileName))
     ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
@@ -96,10 +97,10 @@ $initials = collect(explode(' ', $currentUserProfileName))
     ->join('');
 
 
-
+$currentUserProfileId = $user->memberProfile?->id;
 
     return view('membermodule', compact('profiles', 'totalMembers', 'totalVerifiedMembers', 'totalunverifiedMembers', 'searchQuery', 'totalHigherUps',
-     'currentUserProfileName', 'currentUserRoles', 'currentUserFirstNameInitial', 'currentUserLastNameInitial', 'initials'));
+     'currentUserProfileName', 'currentUserRoles', 'currentUserFirstNameInitial', 'currentUserLastNameInitial', 'currentUserProfileId', 'initials'));
 }
 
 

@@ -14,7 +14,7 @@ use App\Http\Controllers\MemberProfileController;
 
 
 //verify stuff
-Auth::routes(['verify' => true]);
+//Auth::routes(['verify' => true]);
 Route::get('/email/verify', function () {
     return view('auth.verify-email'); // or redirect('/') if you don't have a separate notice view yet
 })->middleware('auth')->name('verification.notice');
@@ -57,12 +57,20 @@ Route::post('/register',[UserController::class, 'register']);
 Route::post('/login',[UserController::class, 'login']);
 Route::post('/logout',[UserController::class, 'logout']);
 
-Route::get('/membermodule', [YourController::class, 'membermodule'])
-    ->name('membermodule');
+
 Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);
-Route::get('/membermodule', [UserController::class, 'membermodule']);
+Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
+
+
+Route::middleware('auth')->group(function () {
+   // Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
+    //Route::get('/members/{id}', [MemberProfileController::class, 'show'])->name('members.show');
+    // existing profile.create & profile.store routes...
+    Route::get('/members/{id}', [MemberProfileController::class, 'show'])->name('members.show');
+});
+
 
 //blogpost related routes
 Route::post('/create-post',[PostController::class, 'createPost']);

@@ -8,12 +8,12 @@ class MemberProfile extends Model
 {
     protected $fillable = [
     'user_id',
-    'roles',
     'student_number',
     'course_year',
     'section',
     'contact_number',
     'bio',
+    'roles',
 ];
     public function user()
     {

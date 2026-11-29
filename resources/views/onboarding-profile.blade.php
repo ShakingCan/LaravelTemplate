@@ -75,7 +75,7 @@
 
         .onboarding-card {
             width: 100%;
-            max-width: 540px;
+            max-width: 560px;
             background-color: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
@@ -161,9 +161,12 @@
         }
 
         input[type="text"],
-        select {
+        input[type="tel"],
+        select,
+        textarea {
             width: 100%;
             padding: 10px 12px;
+            font-family: inherit;
             font-size: 14px;
             color: #0f172a;
             background-color: #ffffff;
@@ -172,12 +175,21 @@
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        input[type="text"]::placeholder {
+        textarea {
+            resize: vertical;
+            min-height: 88px;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="tel"]::placeholder,
+        textarea::placeholder {
             color: #94a3b8;
         }
 
         input[type="text"]:focus,
-        select:focus {
+        input[type="tel"]:focus,
+        select:focus,
+        textarea:focus {
             outline: none;
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -274,7 +286,7 @@
                     @csrf
 
                     <div class="form-grid">
-                        <div class="form-group full-width">
+                        <div class="form-group">
                             <label for="student_number">Student ID</label>
                             <input
                                 type="text"
@@ -285,7 +297,17 @@
                                 required
                                 autofocus
                             >
-                            <span class="field-hint">Enter your official school student number.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
+                            <input
+                                type="tel"
+                                id="contact_number"
+                                name="contact_number"
+                                value="{{ old('contact_number') }}"
+                                placeholder="e.g. 09171234567"
+                            >
                         </div>
 
                         <div class="form-group">
@@ -321,6 +343,15 @@
                                 <option value="Treasurer" {{ old('roles') === 'Treasurer' ? 'selected' : '' }}>Treasurer</option>
                             </select>
                             <span class="field-hint">Defaults to regular Member if you don't hold an officer title.</span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="bio">Short Bio / Skills <span class="optional-tag">(Optional)</span></label>
+                            <textarea
+                                id="bio"
+                                name="bio"
+                                placeholder="e.g. Frontend UI/UX, backend development, or documentation..."
+                            >{{ old('bio') }}</textarea>
                         </div>
                     </div>
 
