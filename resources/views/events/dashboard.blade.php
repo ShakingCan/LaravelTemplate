@@ -94,8 +94,38 @@
         .topbar-right {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
             flex-shrink: 0;
+        }
+
+        .admin-meta {
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        .admin-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .admin-role {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background-color: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* =====================================================================
@@ -527,12 +557,21 @@
             <form method="GET" action="{{ route('events.index') }}">
                 <input type="hidden" name="filter" value="{{ $filter }}">
                 <input type="hidden" name="view" value="{{ $view }}">
-                <input type="text" name="q" value="{{ $search }}" placeholder="Search events, venues, or categories..." aria-label="Global events search">
+                <input type="text" name="q" value="{{ $search }}" placeholder="Search events, venues, or categories..." aria-label="Global search">
             </form>
         </div>
 
         <div class="topbar-right">
-            <a href="{{ route('membermodule') }}" class="btn">Back to Roster</a>
+            <div class="admin-meta">
+                <div class="admin-name">{{ $currentUserProfileName }}</div>
+                <div class="admin-role">{{ $currentUserRoles }}</div>
+            </div>
+            <div class="avatar-circle">{{ $initials }}</div>
+            @if ($currentUserProfileId)
+                <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
+            @else
+                <a href="{{ route('profile.create') }}" class="btn">Complete Profile</a>
+            @endif
         </div>
     </header>
 

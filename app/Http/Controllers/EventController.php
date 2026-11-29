@@ -9,6 +9,8 @@ class EventController extends Controller
 {
     public function index(Request $request)
     {
+
+    
         $filter = $request->query('filter', 'all');
         $search = trim((string) $request->query('q', ''));
         $view   = $request->query('view', 'list'); // 'list' or 'calendar'
@@ -41,6 +43,30 @@ class EventController extends Controller
             'participants' => (int) Event::sum('registered_count'),
             'drafts'       => Event::where('status', 'draft')->count(),
         ];
+
+
+        $user = auth()->user();
+$currentUserProfileName = $user?->name ?? 'Guest';
+$currentUserRoles       = $user?->memberProfile?->roles ?? 'Member';
+$initials               = collect(explode(' ', trim($currentUserProfileName)))
+    ->filter()
+    ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+    ->take(2)
+    ->join('') ?: 'U';
+$currentUserProfileId   = $user?->memberProfile?->id;
+
+return view('events.dashboard', compact(
+    'events',
+    'featuredEvent',
+    'stats',
+    'filter',
+    'search',
+    'view',
+    'currentUserProfileName',
+    'currentUserRoles',
+    'initials',
+    'currentUserProfileId'
+));
 
        return view('events.dashboard', compact('events', 'featuredEvent', 'stats', 'filter', 'search', 'view'));
     }
