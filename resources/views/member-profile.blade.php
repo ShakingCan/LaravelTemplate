@@ -250,7 +250,7 @@
             <div class="logo-box">&lt;/&gt;</div>
             <span>SITE Org</span>
         </a>
-        <a href="{{ route('membermodule') }}" class="btn">&larr; Back to Roster</a>
+        <button type="button" class="btn" onclick="history.back()">&larr; Back</button>
     </header>
 
     <main class="container">

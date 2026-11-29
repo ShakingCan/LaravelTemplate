@@ -59,5 +59,6 @@ class MemberProfileController extends Controller
 
     return view('member-profile', compact('profile', 'initials', 'isOwnProfile'));
     }
+    
 
 }
