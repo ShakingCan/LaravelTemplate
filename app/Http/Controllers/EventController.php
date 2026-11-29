@@ -13,67 +13,75 @@ class EventController extends Controller
         $filter = $request->query('filter', 'all');
         $search = trim((string) $request->query('q', ''));
         $view   = $request->query('view', 'list'); // 'list' or 'calendar'
-        $now    = now();
+        $now = now();
 
-        // 1. Pick the most urgent non-past event for the spotlight banner
-        $notPastScope = function ($query) use ($now) {
-            $query->where(function ($q) use ($now) {
-                $q->whereNotNull('ends_at')->where('ends_at', '>=', $now);
-            })->orWhere(function ($q) use ($now) {
-                $q->whereNull('ends_at')->where('starts_at', '>=', $now);
-            });
-        };
+// Active / not-yet-ended condition:
+// - If ends_at is set: still running/upcoming as long as ends_at > $now
+// - If ends_at is null: upcoming as long as starts_at > $now
+$notEndedScope = function ($query) use ($now) {
+    $query->where(function ($q) use ($now) {
+        $q->whereNotNull('ends_at')->where('ends_at', '>', $now);
+    })->orWhere(function ($q) use ($now) {
+        $q->whereNull('ends_at')->where('starts_at', '>', $now);
+    });
+};
 
-        $featuredEvent = Event::query()
-            ->where($notPastScope)
-            ->whereIn('status', ['active', 'ongoing'])
-            ->orderBy('starts_at', 'asc')
-            ->first()
-            ?? Event::query()
-                ->where($notPastScope)
-                ->where('status', 'upcoming')
-                ->orderBy('starts_at', 'asc')
-                ->first()
-            ?? Event::query()
-                ->where($notPastScope)
-                ->where('is_featured', true)
-                ->orderBy('starts_at', 'asc')
-                ->first()
-            ?? Event::query()
-                ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
-                ->first();
+$featuredEvent = Event::query()
+    ->where($notEndedScope)
+    ->whereIn('status', ['active', 'ongoing'])
+    ->orderBy('starts_at', 'asc')
+    ->first()
+    ?? Event::query()
+        ->where($notEndedScope)
+        ->where('status', 'upcoming')
+        ->orderBy('starts_at', 'asc')
+        ->first()
+    ?? Event::query()
+        ->where($notEndedScope)
+        ->where('is_featured', true)
+        ->orderBy('starts_at', 'asc')
+        ->first()
+    ?? Event::query()
+        ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
+        ->first();
 
-        // 2. Query filtered events ordered from nearest to present to farthest
-        $query = Event::query();
+$query = Event::query();
 
-        if ($filter === 'upcoming') {
-            $query->whereIn('status', ['upcoming', 'active', 'ongoing']);
-        } elseif ($filter === 'completed') {
-            $query->where('status', 'completed');
-        } elseif ($filter === 'draft') {
-            $query->where('status', 'draft');
-        }
+if ($filter === 'upcoming') {
+    $query->whereIn('status', ['upcoming', 'active', 'ongoing'])
+          ->where($notEndedScope);
+} elseif ($filter === 'completed') {
+    $query->where('status', 'completed');
+} elseif ($filter === 'draft') {
+    $query->where('status', 'draft')
+          ->where($notEndedScope);
+} else {
+    // 'all' tab: hide events whose end time has already arrived unless marked completed
+    $query->where(function ($q) use ($notEndedScope) {
+        $q->where($notEndedScope)
+          ->orWhere('status', 'completed');
+    });
+}
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('venue', 'like', "%{$search}%")
-                  ->orWhere('category', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
-            });
-        }
+if ($search !== '') {
+    $query->where(function ($q) use ($search) {
+        $q->where('title', 'like', "%{$search}%")
+          ->orWhere('venue', 'like', "%{$search}%")
+          ->orWhere('category', 'like', "%{$search}%")
+          ->orWhere('code', 'like', "%{$search}%");
+    });
+}
 
-        $events = $query
-            ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
-            ->get();
+$events = $query
+    ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
+    ->get();
 
-        $stats = [
-            'total'        => Event::count(),
-            'upcoming'     => Event::whereIn('status', ['upcoming', 'active', 'ongoing'])->count(),
-            'participants' => (int) Event::sum('registered_count'),
-            'drafts'       => Event::where('status', 'draft')->count(),
-        ];
-
+$stats = [
+    'total'        => Event::count(),
+    'upcoming'     => Event::whereIn('status', ['upcoming', 'active', 'ongoing'])->where($notEndedScope)->count(),
+    'participants' => (int) Event::sum('registered_count'),
+    'drafts'       => Event::where('status', 'draft')->count(),
+];
         $user = auth()->user();
         $currentUserProfileName = $user?->name ?? 'Guest';
         $currentUserRoles       = $user?->memberProfile?->roles ?? 'Member';

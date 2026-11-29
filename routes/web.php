@@ -61,7 +61,11 @@ Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);
+
+
 Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
+Route::get('/members/add', [MemberProfileController::class, 'adminCreate'])->name('members.admin.create');
+Route::post('/members/add', [MemberProfileController::class, 'adminStore'])->name('members.admin.store');
 
 
 Route::middleware('auth')->group(function () {

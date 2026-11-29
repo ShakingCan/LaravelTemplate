@@ -574,7 +574,7 @@
                 <div class="header-actions">
                     <button type="button" class="btn">Batch Actions</button>
                     <button type="button" class="btn">Export</button>
-                    <a href="#" class="btn btn-primary">+ Add Member</a>
+                    <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
                 </div>
             </div>
 
