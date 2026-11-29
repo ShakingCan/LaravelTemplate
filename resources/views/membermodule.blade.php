@@ -538,8 +538,11 @@
                 <div class="nav-section-label">Operations</div>
                 <ul class="nav-list">
                     <li><a href="#" class="nav-link">Dashboard</a></li>
-                    <li><a href="#" class="nav-link active">Members</a></li>
-                    <li><a href="#" class="nav-link">Events &amp; Calendar</a></li>
+                    <li><a href="#" class="nav-link">Members</a></li>
+                    <li><a href="{{ route('events.index') }}"
+   class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>
+    Events &amp; Calendar
+</a></li>
                     <li><a href="#" class="nav-link">Documents</a></li>
                     <li><a href="#" class="nav-link">Announcements</a></li>
                     <li><a href="#" class="nav-link">Reports</a></li>
