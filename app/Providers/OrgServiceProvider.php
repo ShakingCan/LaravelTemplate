@@ -29,7 +29,7 @@ class OrgServiceProvider extends ServiceProvider
         });
 
         // Supplies the top bar variables to every page that uses the layout.
-        View::composer('layouts.org', function ($view) {
+View::composer(['layouts.org', 'membermodule'], function ($view) {
     $data = $view->getData();
     $user = auth()->user();
     $profile = $user ? MemberProfile::where('user_id', $user->id)->first() : null;

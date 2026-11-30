@@ -496,6 +496,63 @@
             color: #ffffff;
             font-weight: 700;
         }
+  .header-right-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.batch-bar {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 0;
+}
+
+.batch-bar.visible {
+    display: flex;
+}
+
+.batch-count-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e40af;
+    margin-right: 4px;
+}
+
+.batch-status-banner {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.batch-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-danger {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
     </style>
 </head>
 <body>
@@ -563,20 +620,57 @@
              ================================================================= -->
         <main class="main-content">
 
-            <!-- [COMMENT 13: PAGE TITLE & ACTION BUTTONS] -->
-            <div class="page-header">
-                <div>
-                    <span class="term-pill">ORGANIZATION ROSTER</span>
-                    <h1 class="page-title">Member Directory &amp; Roster</h1>
-                    <p class="page-subtitle">Manage member profiles, roles, program info, and verification status.</p>
-                </div>
+     <!-- [COMMENT 13: PAGE TITLE & ACTION BUTTONS] -->
+<div class="page-header">
+    <div>
+        <span class="term-pill">ORGANIZATION ROSTER</span>
+        <h1 class="page-title">Member Directory &amp; Roster</h1>
+        <p class="page-subtitle">Manage member profiles, roles, program info, and verification status.</p>
+    </div>
 
-                <div class="header-actions">
-                    <button type="button" class="btn">Batch Actions</button>
-                    <button type="button" class="btn">Export</button>
-                    <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
-                </div>
+    <div class="header-right-stack">
+        <div class="header-actions">
+            <button type="button" class="btn" id="toggleBatchBtn">Batch Actions</button>
+            <button type="button" class="btn">Export</button>
+            <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
+        </div>
+
+        @if (session('status'))
+            <div class="batch-status-banner">
+                {{ session('status') }}
             </div>
+        @endif
+
+        <form id="batchForm" action="{{ route('members.batch') }}" method="POST" class="batch-bar">
+            @csrf
+            <div id="batchHiddenInputs"></div>
+
+            <div class="batch-count-label">
+                <span id="selectedCount">0</span> member(s) selected
+            </div>
+
+            <div class="batch-controls">
+                <select name="action" id="batchActionSelect" class="filter-select" required>
+                    <option value="">Choose batch action...</option>
+                    <option value="verify">Mark Email as Verified</option>
+                    <option value="change_role">Assign Role</option>
+                    <option value="delete">Delete Selected</option>
+                </select>
+
+                <select name="target_role" id="batchRoleSelect" class="filter-select" style="display:none;">
+                    <option value="Member">Member</option>
+                    <option value="Officer">Officer</option>
+                    <option value="Secretary">Secretary</option>
+                    <option value="Treasurer">Treasurer</option>
+                    <option value="Committee Head">Committee Head</option>
+                </select>
+
+                <button type="submit" id="batchSubmitBtn" class="btn btn-primary">Apply</button>
+                <button type="button" id="clearSelectionBtn" class="btn">Clear</button>
+            </div>
+        </form>
+    </div>
+</div>
 
             <!-- [COMMENT 14: KPI METRIC CARDS] -->
             <!-- Replace placeholder dashes/numbers with controller variables later -->
@@ -706,7 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <table>
         <thead>
             <tr>
-                <th style="width: 36px;"><input type="checkbox" aria-label="Select all members"></th>
+                <th style="width: 36px;"><input type="checkbox" id="selectAllCheckbox" aria-label="Select all members"></th>
                 <th>Member Details</th>
                 <th>Student ID</th>
                 <th>Program &amp; Section</th>
@@ -718,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
        <tbody>
    @forelse ($profiles as $profile)
     <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
-        <td><input type="checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
+       <td><input type="checkbox" class="member-checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
         <td>
             <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
             <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
@@ -741,18 +835,135 @@ document.addEventListener('DOMContentLoaded', () => {
 </tbody>
     </table>
 
-    <div class="pagination-bar">
-        <span>Showing {{ $profiles->count() }} results</span>
-        <div class="page-buttons">
+  <div class="pagination-bar">
+    <span>
+        Showing {{ $profiles->firstItem() ?? 0 }}–{{ $profiles->lastItem() ?? 0 }}
+        of {{ $profiles->total() }} results
+        (Page {{ $profiles->currentPage() }} of {{ $profiles->lastPage() }})
+    </span>
+
+    <div class="page-buttons">
+        @if ($profiles->onFirstPage())
             <button type="button" class="page-btn" disabled>Previous</button>
-            <button type="button" class="page-btn active">1</button>
+        @else
+            <a href="{{ $profiles->previousPageUrl() }}" class="page-btn" style="text-decoration:none;">Previous</a>
+        @endif
+
+        @for ($page = 1; $page <= $profiles->lastPage(); $page++)
+            <a
+                href="{{ $profiles->url($page) }}"
+                class="page-btn {{ $page === $profiles->currentPage() ? 'active' : '' }}"
+                style="text-decoration:none;"
+            >{{ $page }}</a>
+        @endfor
+
+        @if ($profiles->hasMorePages())
+            <a href="{{ $profiles->nextPageUrl() }}" class="page-btn" style="text-decoration:none;">Next</a>
+        @else
             <button type="button" class="page-btn" disabled>Next</button>
-        </div>
+        @endif
     </div>
+</div>
 </section>
 
         </main>
     </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const selectAll = document.getElementById('selectAllCheckbox');
+    const rowCheckboxes = Array.from(document.querySelectorAll('.member-checkbox'));
+    const batchBar = document.getElementById('batchForm');
+    const toggleBatchBtn = document.getElementById('toggleBatchBtn');
+    const selectedCountEl = document.getElementById('selectedCount');
+    const hiddenInputsContainer = document.getElementById('batchHiddenInputs');
+    const actionSelect = document.getElementById('batchActionSelect');
+    const roleSelect = document.getElementById('batchRoleSelect');
+    const submitBtn = document.getElementById('batchSubmitBtn');
+    const clearBtn = document.getElementById('clearSelectionBtn');
+
+    function syncSelectionUI() {
+        const checked = rowCheckboxes.filter(cb => cb.checked);
+        const count = checked.length;
+
+        selectedCountEl.textContent = count;
+        toggleBatchBtn.textContent = `Batch Actions (${count})`;
+
+        if (count > 0) {
+            batchBar.classList.add('visible');
+        } else {
+            batchBar.classList.remove('visible');
+        }
+
+        // Sync hidden member_ids[] inputs inside #batchForm
+        hiddenInputsContainer.innerHTML = '';
+        checked.forEach(cb => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'member_ids[]';
+            input.value = cb.value;
+            hiddenInputsContainer.appendChild(input);
+        });
+
+        // Update "Select All" indeterminate/checked state based on visible rows
+        const visibleCheckboxes = rowCheckboxes.filter(cb => cb.closest('tr').style.display !== 'none');
+        selectAll.checked = visibleCheckboxes.length > 0 && visibleCheckboxes.every(cb => cb.checked);
+        selectAll.indeterminate = visibleCheckboxes.some(cb => cb.checked) && !selectAll.checked;
+    }
+
+    selectAll.addEventListener('change', () => {
+        rowCheckboxes.forEach(cb => {
+            if (cb.closest('tr').style.display !== 'none') {
+                cb.checked = selectAll.checked;
+            }
+        });
+        syncSelectionUI();
+    });
+
+    rowCheckboxes.forEach(cb => cb.addEventListener('change', syncSelectionUI));
+
+    toggleBatchBtn.addEventListener('click', () => {
+        batchBar.classList.toggle('visible');
+    });
+
+    clearBtn.addEventListener('click', () => {
+        rowCheckboxes.forEach(cb => cb.checked = false);
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+        syncSelectionUI();
+    });
+
+    actionSelect.addEventListener('change', () => {
+        const val = actionSelect.value;
+        roleSelect.style.display = val === 'change_role' ? 'inline-block' : 'none';
+        roleSelect.required = val === 'change_role';
+
+        if (val === 'delete') {
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-danger');
+            submitBtn.textContent = 'Delete Selected';
+        } else {
+            submitBtn.classList.remove('btn-danger');
+            submitBtn.classList.add('btn-primary');
+            submitBtn.textContent = 'Apply';
+        }
+    });
+
+    batchBar.addEventListener('submit', (e) => {
+        const count = rowCheckboxes.filter(cb => cb.checked).length;
+        if (count === 0) {
+            e.preventDefault();
+            alert('Select at least one member first.');
+            return;
+        }
+        if (actionSelect.value === 'delete') {
+            if (!confirm(`Permanently delete ${count} selected member account(s)? This cannot be undone.`)) {
+                e.preventDefault();
+            }
+        }
+    });
+});
+</script>
 
 </body>
 </html>

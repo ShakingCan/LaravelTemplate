@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 
 class MemberProfileController extends Controller
 {
+
+
     public function create()
     {
         $profile = MemberProfile::where('user_id', auth()->id())->first();
@@ -118,6 +120,96 @@ class MemberProfileController extends Controller
 
         return redirect('/membermodule')->with('status', 'Member account and profile added.');
     }
+
+
+public function batchAction(Request $request)
+{
+    $validated = $request->validate([
+        'action'       => ['required', 'in:verify,change_role,delete'],
+        'member_ids'   => ['required', 'array', 'min:1'],
+        'member_ids.*' => ['integer', 'exists:member_profiles,id'],
+        'target_role'  => ['required_if:action,change_role', 'nullable', 'string', 'max:100'],
+    ]);
+
+    $profiles = MemberProfile::with('user')
+        ->whereIn('id', $validated['member_ids'])
+        ->get();
+
+    $count = 0;
+
+    DB::transaction(function () use ($validated, $profiles, &$count) {
+        switch ($validated['action']) {
+            case 'verify':
+                $userIds = $profiles->pluck('user_id')->filter();
+                $count = User::whereIn('id', $userIds)
+                    ->whereNull('email_verified_at')
+                    ->update(['email_verified_at' => now()]);
+                break;
+
+            case 'change_role':
+                $count = MemberProfile::whereIn('id', $profiles->pluck('id'))
+                    ->update(['roles' => $validated['target_role']]);
+                break;
+
+            case 'delete':
+                foreach ($profiles as $profile) {
+                    // Prevent deleting the currently logged-in admin
+                    if ($profile->user_id === auth()->id()) {
+                        continue;
+                    }
+                    $user = $profile->user;
+                    $profile->delete();
+                    if ($user) {
+                        $user->delete();
+                    }
+                    $count++;
+                }
+                break;
+        }
+    });
+
+    return redirect('/membermodule')->with('status', "Batch action completed ({$count} member(s) updated).");
+}
+    public function index(Request $request)
+    {
+    $totalMembers = MemberProfile::count();
+    $totalHigherUps = MemberProfile::where('roles', '!=', 'Member')->count();
+    $totalVerifiedMembers = MemberProfile::whereHas('user', function ($query) {
+        $query->whereNotNull('email_verified_at');
+    })->count();
+    $totalunverifiedMembers = MemberProfile::whereHas('user', function ($query) {
+        $query->whereNull('email_verified_at');
+    })->count();
+
+    $searchQuery = $request->input('search');
+
+    $profiles = MemberProfile::with('user')
+        ->when($searchQuery, function ($query) use ($searchQuery) {
+            $like = '%' . $searchQuery . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('student_number', 'like', $like)
+                    ->orWhere('course_year', 'like', $like)
+                    ->orWhere('section', 'like', $like)
+                    ->orWhere('roles', 'like', $like)
+                    ->orWhereHas('user', function ($userQuery) use ($like) {
+                        $userQuery->where('name', 'like', $like)
+                            ->orWhere('email', 'like', $like);
+                    });
+            });
+        })
+        ->paginate(7)
+        ->withQueryString();
+
+    return view('membermodule', compact(
+        'profiles',
+        'totalMembers',
+        'totalVerifiedMembers',
+        'totalunverifiedMembers',
+        'searchQuery',
+        'totalHigherUps'
+    ));
+}
+
 
 
 
