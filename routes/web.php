@@ -75,6 +75,7 @@ Route::get('/members/add', [MemberProfileController::class, 'adminCreate'])->nam
 Route::post('/members/add', [MemberProfileController::class, 'adminStore'])->name('members.admin.store');
 Route::post('/members/batch', [MemberProfileController::class, 'batchAction'])
     ->name('members.batch');
+Route::put('/members/{id}', [MemberProfileController::class, 'update'])->name('members.update');
 
 Route::middleware('auth')->group(function () {
    // Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');

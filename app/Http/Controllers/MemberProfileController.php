@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\ActivityLog;
 
 class MemberProfileController extends Controller
 {
@@ -45,7 +46,7 @@ class MemberProfileController extends Controller
                 'roles'          => $validated['roles'] ?? 'Member',
             ]
         );
-
+        ActivityLog::record('Members', "Completed member profile ({$validated['student_number']})");
         return redirect('/membermodule')->with('status', 'Member profile completed.');
     }
 
@@ -118,6 +119,8 @@ class MemberProfileController extends Controller
             ]);
         });
 
+        ActivityLog::record('Members', "Created new member profile ({$validated['student_number']})");
+
         return redirect('/membermodule')->with('status', 'Member account and profile added.');
     }
 
@@ -144,11 +147,13 @@ public function batchAction(Request $request)
                 $count = User::whereIn('id', $userIds)
                     ->whereNull('email_verified_at')
                     ->update(['email_verified_at' => now()]);
+                    ActivityLog::record('Members', "Batch verified email for {$count} member(s)");
                 break;
 
             case 'change_role':
                 $count = MemberProfile::whereIn('id', $profiles->pluck('id'))
                     ->update(['roles' => $validated['target_role']]);
+                    ActivityLog::record('Members', "Batch assigned role \"{$validated['target_role']}\" to {$count} member(s)");
                 break;
 
             case 'delete':
@@ -164,6 +169,7 @@ public function batchAction(Request $request)
                     }
                     $count++;
                 }
+                ActivityLog::record('Members', "Batch deleted {$count} member account(s)");
                 break;
         }
     });
@@ -208,6 +214,43 @@ public function batchAction(Request $request)
         'searchQuery',
         'totalHigherUps'
     ));
+}
+
+// MemberProfileController.php
+public function update(Request $request, $id)
+{
+    $profile = MemberProfile::with('user')->findOrFail($id);
+
+    // Strictly allow editing only if this profile belongs to the logged-in user
+    if ($profile->user_id !== auth()->id()) {
+        abort(403, 'You can only edit your own profile.');
+    }
+
+    $validated = $request->validate([
+        'name'           => ['required', 'string', 'max:255'],
+        'course_year'    => ['required', 'string', 'max:100'],
+        'section'        => ['nullable', 'string', 'max:50'],
+        'contact_number' => ['nullable', 'string', 'max:20'],
+        'bio'            => ['nullable', 'string', 'max:500'],
+    ]);
+
+    DB::transaction(function () use ($validated, $profile) {
+        if ($profile->user) {
+            $profile->user->update([
+                'name' => $validated['name'],
+            ]);
+        }
+
+        $profile->update([
+            'course_year'    => $validated['course_year'],
+            'section'        => $validated['section'] ?? null,
+            'contact_number' => $validated['contact_number'] ?? null,
+            'bio'            => $validated['bio'] ?? null,
+        ]);
+    });
+ActivityLog::record('Members', "Updated own profile ({$profile->student_number})");
+    return redirect()->route('members.show', $profile->id)
+        ->with('status', 'Profile updated.');
 }
 
 
