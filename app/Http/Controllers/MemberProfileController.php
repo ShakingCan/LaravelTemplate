@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Models\ActivityLog;
+use Illuminate\Support\Str;
 
 class MemberProfileController extends Controller
 {
@@ -128,7 +129,7 @@ class MemberProfileController extends Controller
 public function batchAction(Request $request)
 {
     $validated = $request->validate([
-        'action'       => ['required', 'in:verify,change_role,delete'],
+        'action' => ['required', 'in:verify,change_role,delete,reset_password'],
         'member_ids'   => ['required', 'array', 'min:1'],
         'member_ids.*' => ['integer', 'exists:member_profiles,id'],
         'target_role'  => ['required_if:action,change_role', 'nullable', 'string', 'max:100'],
@@ -168,14 +169,25 @@ public function batchAction(Request $request)
                         $user->delete();
                     }
                     $count++;
-                }
-                ActivityLog::record('Members', "Batch deleted {$count} member account(s)");
+                    ActivityLog::record('Members', "Batch deleted {$count} member account(s)");
                 break;
-        }
-    });
+                }
+                case 'reset_password':
+                    $userIds = $profiles->pluck('user_id')->filter()->reject(fn ($id) => $id === auth()->id());
 
-    return redirect('/membermodule')->with('status', "Batch action completed ({$count} member(s) updated).");
-}
+                    $count = User::whereIn('id', $userIds)->update([
+                        'password'              => Hash::make(Str::random(40)), // locks old password immediately
+                        'password_reset_required' => true,
+                    ]);
+
+                            ActivityLog::record('Members', "Reset password state for {$count} member account(s)");
+                            break;
+                                        
+                                }
+                            });
+
+                        return redirect('/membermodule')->with('status', "Batch action completed ({$count} member(s) updated).");
+                    }
     public function index(Request $request)
     {
     $totalMembers = MemberProfile::count();

@@ -77,6 +77,8 @@ Route::post('/members/batch', [MemberProfileController::class, 'batchAction'])
     ->name('members.batch');
 Route::put('/members/{id}', [MemberProfileController::class, 'update'])->name('members.update');
 
+
+
 Route::middleware('auth')->group(function () {
    // Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
     //Route::get('/members/{id}', [MemberProfileController::class, 'show'])->name('members.show');

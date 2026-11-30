@@ -8,6 +8,8 @@ use app\Models\Post;
 use App\Models\MemberProfile;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\ActivityLog;
 
 class UserController extends Controller
 {
@@ -15,7 +17,7 @@ class UserController extends Controller
 
 
 
-  
+  /* old login
      public function login(Request $request){
         $incomingFields = $request->validate([
             'loginname' => 'required',
@@ -29,8 +31,45 @@ class UserController extends Controller
         return redirect('/membermodule');
         
     }
+*/
 
+    public function login(Request $request)
+{
+    $incomingFields = $request->validate([
+        'loginname'     => ['required', 'string'],
+        'loginpassword' => ['required', 'string', 'min:8'],
+    ]);
 
+    $user = User::where('name', $incomingFields['loginname'])->first();
+
+    // If admin reset their password, their typed password becomes the new one on next login
+    if ($user && $user->password_reset_required) {
+        $user->update([
+            'password'              => $incomingFields['loginpassword'],
+            'password_reset_required' => false,
+        ]);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        ActivityLog::record('Members', "Set new password upon login after admin reset ({$user->name})");
+
+        return redirect('/membermodule');
+    }
+
+    if (auth()->attempt([
+        'name'     => $incomingFields['loginname'],
+        'password' => $incomingFields['loginpassword'],
+    ])) {
+        $request->session()->regenerate();
+
+        return redirect('/membermodule');
+    }
+
+    return back()->withErrors([
+        'loginname' => 'Invalid username or password.',
+    ])->onlyInput('loginname');
+}
     public function register(Request $request)
     {
         $incomingFields = $request->validate([ 

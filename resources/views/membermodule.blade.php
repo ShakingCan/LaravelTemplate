@@ -628,49 +628,50 @@
         <p class="page-subtitle">Manage member profiles, roles, program info, and verification status.</p>
     </div>
 
-    <div class="header-right-stack">
-        <div class="header-actions">
-            <button type="button" class="btn" id="toggleBatchBtn">Batch Actions</button>
-            <button type="button" class="btn">Export</button>
-            <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
+        <div class="header-right-stack">
+            <div class="header-actions">
+                <button type="button" class="btn" id="toggleBatchBtn">Batch Actions</button>
+                <button type="button" class="btn">Export</button>
+                <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
+            </div>
+
+            @if (session('status'))
+                <div class="batch-status-banner">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <form id="batchForm" action="{{ route('members.batch') }}" method="POST" class="batch-bar">
+                @csrf
+                <div id="batchHiddenInputs"></div>
+
+                <div class="batch-count-label">
+                    <span id="selectedCount">0</span> member(s) selected
+                </div>
+
+                <div class="batch-controls">
+                    <select name="action" id="batchActionSelect" class="filter-select" required>
+                        
+                        <option value="verify">Mark Email as Verified</option>
+                        <option value="change_role">Assign Role</option>
+                        <option value="delete">Delete Selected</option>
+                        <option value="reset_password">Reset Password</option>
+                    </select>
+
+                    <select name="target_role" id="batchRoleSelect" class="filter-select" style="display:none;">
+                        <option value="Member">Member</option>
+                        <option value="Officer">Officer</option>
+                        <option value="Secretary">Secretary</option>
+                        <option value="Treasurer">Treasurer</option>
+                        <option value="Committee Head">Committee Head</option>
+                    </select>
+
+                    <button type="submit" id="batchSubmitBtn" class="btn btn-primary">Apply</button>
+                    <button type="button" id="clearSelectionBtn" class="btn">Clear</button>
+                </div>
+            </form>
         </div>
-
-        @if (session('status'))
-            <div class="batch-status-banner">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        <form id="batchForm" action="{{ route('members.batch') }}" method="POST" class="batch-bar">
-            @csrf
-            <div id="batchHiddenInputs"></div>
-
-            <div class="batch-count-label">
-                <span id="selectedCount">0</span> member(s) selected
-            </div>
-
-            <div class="batch-controls">
-                <select name="action" id="batchActionSelect" class="filter-select" required>
-                    <option value="">Choose batch action...</option>
-                    <option value="verify">Mark Email as Verified</option>
-                    <option value="change_role">Assign Role</option>
-                    <option value="delete">Delete Selected</option>
-                </select>
-
-                <select name="target_role" id="batchRoleSelect" class="filter-select" style="display:none;">
-                    <option value="Member">Member</option>
-                    <option value="Officer">Officer</option>
-                    <option value="Secretary">Secretary</option>
-                    <option value="Treasurer">Treasurer</option>
-                    <option value="Committee Head">Committee Head</option>
-                </select>
-
-                <button type="submit" id="batchSubmitBtn" class="btn btn-primary">Apply</button>
-                <button type="button" id="clearSelectionBtn" class="btn">Clear</button>
-            </div>
-        </form>
     </div>
-</div>
 
             <!-- [COMMENT 14: KPI METRIC CARDS] -->
             <!-- Replace placeholder dashes/numbers with controller variables later -->
