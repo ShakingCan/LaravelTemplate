@@ -572,6 +572,7 @@
         </div>
 
         <div class="topbar-right">
+            
     <div class="admin-meta">
         <div class="admin-name">{{ $currentUserProfileName }}</div>
         <div class="admin-role">{{ $currentUserRoles }}</div>
@@ -631,7 +632,7 @@
         <div class="header-right-stack">
             <div class="header-actions">
                 <button type="button" class="btn" id="toggleBatchBtn">Batch Actions</button>
-                <button type="button" class="btn">Export</button>
+                
                 <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
             </div>
 

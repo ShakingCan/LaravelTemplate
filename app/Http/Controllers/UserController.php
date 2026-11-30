@@ -10,6 +10,8 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\ActivityLog;
+use app\Models\Setting;
+
 
 class UserController extends Controller
 {
@@ -101,7 +103,11 @@ public function Nlogin()
 }    
 public function index()
 {
-    return view('index');
+    $org = class_exists(\App\Models\Setting::class)
+        ? \App\Models\Setting::forScope('org')
+        : [];
+
+    return view('index', compact('org'));
 }
 
 

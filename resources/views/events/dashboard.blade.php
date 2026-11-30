@@ -562,6 +562,7 @@
         </div>
 
         <div class="topbar-right">
+            
             <div class="admin-meta">
                 <div class="admin-name">{{ $currentUserProfileName }}</div>
                 <div class="admin-role">{{ $currentUserRoles }}</div>
