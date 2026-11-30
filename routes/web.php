@@ -10,6 +10,13 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use App\Http\Controllers\MemberProfileController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\DocumentController;    
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\DashboardController;
+
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingController;
+
 
 
 
@@ -61,7 +68,11 @@ Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);
+
+
 Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
+Route::get('/members/add', [MemberProfileController::class, 'adminCreate'])->name('members.admin.create');
+Route::post('/members/add', [MemberProfileController::class, 'adminStore'])->name('members.admin.store');
 
 
 Route::middleware('auth')->group(function () {
@@ -83,3 +94,40 @@ Route::put('/edit-post/{post}',[PostController::class, 'SaveChanges']);
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
 Route::post('/events', [EventController::class, 'store'])->name('events.store');
+Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
+Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+
+Route::middleware('auth')->group(function () {
+    // Every signed-in member
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+
+    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('/settings/preferences', [SettingController::class, 'updatePreferences'])->name('settings.preferences');
+    Route::put('/settings/password', [SettingController::class, 'updatePassword'])
+        ->middleware('throttle:6,1')->name('settings.password');
+
+    // Officers only
+    Route::middleware('can:manage-org')->group(function () {
+        Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+
+        Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::patch('/announcements/{announcement}/pin', [AnnouncementController::class, 'togglePin'])->name('announcements.pin');
+        Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/export', [ReportController::class, 'export'])->name('reports.export');
+        Route::delete('/reports/{report}', [ReportController::class, 'destroy'])->name('reports.destroy');
+
+        Route::put('/settings/organization', [SettingController::class, 'updateOrganization'])->name('settings.organization');
+    });
+});

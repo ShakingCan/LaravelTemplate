@@ -176,11 +176,11 @@
             font-size: 13px;
         }
 
-      /* MAIN WORKSPACE */
-    .main-content {
+        /* MAIN WORKSPACE */
+        .main-content {
     flex: 1;
     padding: 28px 32px;
-    max-width: 1160px
+    max-width: 1160px;
     margin: 0 auto;
 }
 

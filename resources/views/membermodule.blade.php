@@ -537,16 +537,16 @@
             <div>
                 <div class="nav-section-label">Operations</div>
                 <ul class="nav-list">
-                    <li><a href="#" class="nav-link">Dashboard</a></li>
+                    <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a></li>
                     <li><a href="#" class="nav-link">Members</a></li>
                     <li><a href="{{ route('events.index') }}"
    class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>
     Events &amp; Calendar
 </a></li>
-                    <li><a href="#" class="nav-link">Documents</a></li>
-                    <li><a href="#" class="nav-link">Announcements</a></li>
-                    <li><a href="#" class="nav-link">Reports</a></li>
-                    <li><a href="#" class="nav-link">Settings</a></li>
+                   <li><a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}">Documents</a></li>
+                    <li><a href="{{ route('announcements.index') }}" class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">Announcements</a></li>
+                    <li><a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a></li>
+                    <li><a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">Settings</a></li>
              
                 </ul>
             </div>
@@ -574,7 +574,7 @@
                 <div class="header-actions">
                     <button type="button" class="btn">Batch Actions</button>
                     <button type="button" class="btn">Export</button>
-                    <a href="#" class="btn btn-primary">+ Add Member</a>
+                    <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
                 </div>
             </div>
 

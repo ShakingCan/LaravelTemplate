@@ -7,10 +7,16 @@ use App\Models\User;
 use app\Models\Post;
 use App\Models\MemberProfile;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-        public function login(Request $request){
+
+
+
+
+  
+     public function login(Request $request){
         $incomingFields = $request->validate([
             'loginname' => 'required',
             'loginpassword' => 'required'
@@ -20,7 +26,7 @@ class UserController extends Controller
             $request->session()->regenerate();
             
         }
-        return redirect('/');
+        return redirect('/membermodule');
         
     }
 
