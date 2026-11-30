@@ -13,9 +13,10 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\DocumentController;    
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\DashboardController;
-
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\ReportController;
+
+
 
 
 
@@ -69,10 +70,13 @@ Route::get('/index', [UserController::class, 'index']);
 Route::get('/signup', [UserController::class, 'Nsignup']);
 Route::get('/login', [UserController::class, 'Nlogin']);
 
-
-Route::get('/membermodule', [UserController::class, 'membermodule'])->name('membermodule');
+Route::get('/membermodule', [MemberProfileController::class, 'index'])->name('membermodule');
 Route::get('/members/add', [MemberProfileController::class, 'adminCreate'])->name('members.admin.create');
 Route::post('/members/add', [MemberProfileController::class, 'adminStore'])->name('members.admin.store');
+Route::post('/members/batch', [MemberProfileController::class, 'batchAction'])
+    ->name('members.batch');
+Route::put('/members/{id}', [MemberProfileController::class, 'update'])->name('members.update');
+
 
 
 Route::middleware('auth')->group(function () {

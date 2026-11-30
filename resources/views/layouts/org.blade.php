@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') — brand name</title>
     <link rel="stylesheet" href="{{ asset('css/org.css') }}">
+    @php
+    $globalDefaultTheme = (($org['theme_mode'] ?? 'light') === 'dark') ? 'dark' : 'light';
+@endphp
+
 </head>
 <body>
 <header class="topbar">
@@ -78,5 +82,6 @@
         @yield('content')
     </main>
 </div>
+
 </body>
 </html>

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-
+use App\Models\ActivityLog;
 use Illuminate\Support\Str;
 class EventController extends Controller
 {
@@ -158,7 +158,7 @@ public function store(Request $request)
         Event::where('is_featured', true)->update(['is_featured' => false]);
     }
 
-    Event::create([
+    $event = Event::create([
         'code'             => filled($validated['code'] ?? null)
                                 ? strtoupper(trim($validated['code']))
                                 : 'EVT-' . now()->format('Y') . '-' . strtoupper(Str::random(4)),
@@ -181,6 +181,8 @@ public function store(Request $request)
         'cover_image'      => $coverPath,
     ]);
 
+    ActivityLog::record('Events', "Created event \"{$event->title}\"");
+ActivityLog::record('Events', "Created event \"{$event->title}\"");
     return redirect()
         ->route('events.index')
         ->with('success', 'Event created successfully.');
@@ -263,7 +265,7 @@ public function update(Request $request, Event $event)
                                 : $event->organizer_role,
         'cover_image'      => $coverPath,
     ]);
-
+ActivityLog::record('Events', "Updated event \"{$event->title}\"");
     return redirect()
         ->route('events.index')
         ->with('success', 'Event updated successfully.');
