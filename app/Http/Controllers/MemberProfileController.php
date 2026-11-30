@@ -118,4 +118,8 @@ class MemberProfileController extends Controller
 
         return redirect('/membermodule')->with('status', 'Member account and profile added.');
     }
+
+
+
+
 }
