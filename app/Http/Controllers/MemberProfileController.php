@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class MemberProfileController extends Controller
 {
@@ -261,42 +262,51 @@ public function store(Request $request)
         ));
     }
 
-    public function update(Request $request, $id)
-    {
-        $profile = MemberProfile::with('user')->findOrFail($id);
+public function update(Request $request, $id)
+{
+    $profile = MemberProfile::with('user')->findOrFail($id);
 
-        if ($profile->user_id !== auth()->id()) {
-            abort(403, 'You can only edit your own profile.');
+    if ($profile->user_id !== auth()->id()) {
+        abort(403, 'You can only edit your own profile.');
+    }
+
+    $validated = $request->validate([
+        'name'           => ['required', 'string', 'max:255'],
+        'course_year'    => ['required', 'string', 'max:100'],
+        'section'        => ['nullable', 'string', 'max:50'],
+        'contact_number' => ['nullable', 'string', 'max:20'],
+        'bio'            => ['nullable', 'string', 'max:500'],
+        'avatar'         => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+    ]);
+
+    $avatarPath = $profile->avatar_path;
+
+    if ($request->hasFile('avatar')) {
+        if ($profile->avatar_path && Storage::disk('public')->exists($profile->avatar_path)) {
+            Storage::disk('public')->delete($profile->avatar_path);
+        }
+        $avatarPath = $request->file('avatar')->store('avatars', 'public');
+    }
+
+    DB::transaction(function () use ($validated, $profile, $avatarPath) {
+        if ($profile->user) {
+            $profile->user->update([
+                'name' => $validated['name'],
+            ]);
         }
 
-        $validated = $request->validate([
-            'name'           => ['required', 'string', 'max:255'],
-            'course_year'    => ['required', 'string', 'max:100'],
-            'section'        => ['nullable', 'string', 'max:50'],
-            'contact_number' => ['nullable', 'string', 'max:20'],
-            'birthdate'      => ['nullable', 'date', 'before:today'],
-            'bio'            => ['nullable', 'string', 'max:500'],
+        $profile->update([
+            'course_year'    => $validated['course_year'],
+            'section'        => $validated['section'] ?? null,
+            'contact_number' => $validated['contact_number'] ?? null,
+            'bio'            => $validated['bio'] ?? null,
+            'avatar_path'    => $avatarPath,
         ]);
+    });
 
-        DB::transaction(function () use ($validated, $profile) {
-            if ($profile->user) {
-                $profile->user->update([
-                    'name' => $validated['name'],
-                ]);
-            }
+    ActivityLog::record('Members', "Updated own profile ({$profile->student_number})");
 
-            $profile->update([
-                'course_year'    => $validated['course_year'],
-                'section'        => $validated['section'] ?? null,
-                'contact_number' => $validated['contact_number'] ?? null,
-                'birthdate'      => $validated['birthdate'] ?? $profile->birthdate,
-                'bio'            => $validated['bio'] ?? null,
-            ]);
-        });
-
-        ActivityLog::record('Members', "Updated own profile ({$profile->student_number})");
-
-        return redirect()->route('members.show', $profile->id)
-            ->with('status', 'Profile updated.');
-    }
+    return redirect()->route('members.show', $profile->id)
+        ->with('status', 'Profile updated.');
+}
 }
