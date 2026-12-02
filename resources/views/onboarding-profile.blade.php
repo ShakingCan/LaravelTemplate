@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Complete Member Profile — BitsOrganization</title>
+    <title>Complete Member Profile — SITE Org</title>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -21,7 +21,6 @@
             flex-direction: column;
         }
 
-        /* Top Header Bar */
         .topbar {
             background-color: #ffffff;
             border-bottom: 1px solid #e2e8f0;
@@ -29,6 +28,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
 
         .brand {
@@ -64,7 +64,6 @@
             font-weight: 600;
         }
 
-        /* Main Centered Container */
         .page-wrapper {
             flex: 1;
             display: flex;
@@ -111,7 +110,6 @@
             color: #64748b;
         }
 
-        /* Alert / Validation Errors */
         .error-box {
             margin: 20px 32px 0;
             padding: 12px 16px;
@@ -127,7 +125,6 @@
             margin-top: 4px;
         }
 
-        /* Form Body */
         .card-body {
             padding: 24px 32px 32px;
         }
@@ -162,6 +159,7 @@
 
         input[type="text"],
         input[type="tel"],
+        input[type="date"],
         select,
         textarea {
             width: 100%;
@@ -180,14 +178,12 @@
             min-height: 88px;
         }
 
-        input[type="text"]::placeholder,
-        input[type="tel"]::placeholder,
+        input::placeholder,
         textarea::placeholder {
             color: #94a3b8;
         }
 
-        input[type="text"]:focus,
-        input[type="tel"]:focus,
+        input:focus,
         select:focus,
         textarea:focus {
             outline: none;
@@ -200,7 +196,6 @@
             color: #64748b;
         }
 
-        /* Footer Actions */
         .form-actions {
             margin-top: 28px;
             padding-top: 20px;
@@ -254,8 +249,8 @@
 
     <header class="topbar">
         <div class="brand">
-            <span class="brand-badge">BITS</span>
-            <span>BitsOrganization</span>
+            <span class="brand-badge">SITE</span>
+            <span>SITE Org</span>
         </div>
         <div class="account-pill">
             Signed in as <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->email }})
@@ -265,9 +260,9 @@
     <main class="page-wrapper">
         <section class="onboarding-card" aria-labelledby="onboarding-title">
             <div class="card-header">
-                <span class="step-tag">Step 2 of 2 · Member Profile</span>
+                <span class="step-tag">Step 2 of 2 · Student Profile</span>
                 <h1 id="onboarding-title">Complete Your Member Information</h1>
-                <p>Fill out your academic and organization details to link your profile to the member roster.</p>
+                <p>Fill out your student and organization details to link your profile to the member roster.</p>
             </div>
 
             @if ($errors->any())
@@ -300,13 +295,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
+                            <label for="birthdate">Birthdate</label>
                             <input
-                                type="tel"
-                                id="contact_number"
-                                name="contact_number"
-                                value="{{ old('contact_number') }}"
-                                placeholder="e.g. 09171234567"
+                                type="date"
+                                id="birthdate"
+                                name="birthdate"
+                                value="{{ old('birthdate') }}"
+                                max="{{ now()->subDay()->toDateString() }}"
+                                required
                             >
                         </div>
 
@@ -333,16 +329,30 @@
                             >
                         </div>
 
-                        <div class="form-group full-width">
-                            <label for="roles">Position / Role</label>
-                            <select id="roles" name="roles">
-                                <option value="Member" {{ old('roles', 'Member') === 'Member' ? 'selected' : '' }}>Member</option>
-                                <option value="Officer" {{ old('roles') === 'Officer' ? 'selected' : '' }}>Officer</option>
-                                <option value="Committee Head" {{ old('roles') === 'Committee Head' ? 'selected' : '' }}>Committee Head</option>
-                                <option value="Secretary" {{ old('roles') === 'Secretary' ? 'selected' : '' }}>Secretary</option>
-                                <option value="Treasurer" {{ old('roles') === 'Treasurer' ? 'selected' : '' }}>Treasurer</option>
+                        <div class="form-group">
+                            <label for="student_status">Student Status</label>
+                            <select id="student_status" name="student_status" required>
+                                @foreach (['Regular', 'Irregular', 'Dropped', 'Alumni'] as $statusOption)
+                                    <option value="{{ $statusOption }}" {{ old('student_status', 'Regular') === $statusOption ? 'selected' : '' }}>
+                                        {{ $statusOption }}
+                                    </option>
+                                @endforeach
                             </select>
-                            <span class="field-hint">Defaults to regular Member if you don't hold an officer title.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
+                            <input
+                                type="tel"
+                                id="contact_number"
+                                name="contact_number"
+                                value="{{ old('contact_number') }}"
+                                placeholder="e.g. 09171234567"
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <span class="field-hint">Account role is assigned as <strong>Student</strong> upon profile completion.</span>
                         </div>
 
                         <div class="form-group full-width">

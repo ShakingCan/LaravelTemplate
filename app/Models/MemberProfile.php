@@ -14,6 +14,8 @@ class MemberProfile extends Model
     'contact_number',
     'bio',
     'roles',
+    'birthdate',
+    'student_status'
 ];
     public function user()
     {

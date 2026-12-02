@@ -21,7 +21,6 @@
             flex-direction: column;
         }
 
-        /* Top Header Bar */
         .topbar {
             background-color: #ffffff;
             border-bottom: 1px solid #e2e8f0;
@@ -72,7 +71,6 @@
             font-weight: 600;
         }
 
-        /* Main Centered Container */
         .page-wrapper {
             flex: 1;
             display: flex;
@@ -185,6 +183,7 @@
         input[type="email"],
         input[type="password"],
         input[type="tel"],
+        input[type="date"],
         select,
         textarea {
             width: 100%;
@@ -196,6 +195,13 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:disabled,
+        select:disabled {
+            background-color: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
         }
 
         textarea {
@@ -361,18 +367,74 @@
                     <div class="section-title section-spacer">2. Member Profile Details</div>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="student_number">Student ID</label>
+                            <label for="roles">Role / Position</label>
+                            <select id="roles" name="roles" required>
+                                @foreach ($rolesList ?? ['Treasurer', 'President', 'VP', 'Student', 'Adviser', 'Officer'] as $roleOption)
+                                    <option value="{{ $roleOption }}" {{ old('roles', 'Student') === $roleOption ? 'selected' : '' }}>
+                                        {{ $roleOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="studentStatusGroup">
+                            <label for="student_status">Student Status</label>
+                            <select id="student_status" name="student_status">
+                                @foreach ($studentStatuses ?? ['Regular', 'Irregular', 'Dropped', 'Alumni'] as $statusOption)
+                                    <option value="{{ $statusOption }}" {{ old('student_status', 'Regular') === $statusOption ? 'selected' : '' }}>
+                                        {{ $statusOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="field-hint">Applies to Student accounts.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="birthdate">Birthdate</label>
                             <input
-                                type="text"
-                                id="student_number"
-                                name="student_number"
-                                value="{{ old('student_number') }}"
-                                placeholder="e.g. 2023-00142"
+                                type="date"
+                                id="birthdate"
+                                name="birthdate"
+                                value="{{ old('birthdate') }}"
+                                max="{{ now()->subDay()->toDateString() }}"
                                 required
                             >
                         </div>
 
                         <div class="form-group">
+    <label for="student_number">Student ID <span class="optional-tag" id="studentIdHint">(Optional)</span></label>
+    <input
+        type="text"
+        id="student_number"
+        name="student_number"
+        value="{{ old('student_number') }}"
+        placeholder="e.g. 2023-00142"
+    >
+</div>
+
+<div class="form-group">
+    <label for="course_year">Program &amp; Year Level <span class="optional-tag" id="courseYearHint">(Optional)</span></label>
+    <input
+        type="text"
+        id="course_year"
+        name="course_year"
+        value="{{ old('course_year') }}"
+        placeholder="e.g. BSIT 3rd Year"
+    >
+</div>
+
+<div class="form-group">
+    <label for="section">Section <span class="optional-tag" id="sectionHint">(Optional)</span></label>
+    <input
+        type="text"
+        id="section"
+        name="section"
+        value="{{ old('section') }}"
+        placeholder="e.g. A"
+    >
+</div>
+
+                        <div class="form-group full-width">
                             <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
                             <input
                                 type="tel"
@@ -381,42 +443,6 @@
                                 value="{{ old('contact_number') }}"
                                 placeholder="e.g. 09171234567"
                             >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="course_year">Program &amp; Year</label>
-                            <input
-                                type="text"
-                                id="course_year"
-                                name="course_year"
-                                value="{{ old('course_year') }}"
-                                placeholder="e.g. BSIT 3rd Year"
-                                required
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="section">Section <span class="optional-tag">(Optional)</span></label>
-                            <input
-                                type="text"
-                                id="section"
-                                name="section"
-                                value="{{ old('section') }}"
-                                placeholder="e.g. A"
-                            >
-                        </div>
-
-                        <div class="form-group full-width">
-                            <label for="roles">Position / Role</label>
-                            <select id="roles" name="roles">
-                                <option value="Member" {{ old('roles', 'Member') === 'Member' ? 'selected' : '' }}>Member</option>
-                                <option value="Officer" {{ old('roles') === 'Officer' ? 'selected' : '' }}>Officer</option>
-                                <option value="Committee Head" {{ old('roles') === 'Committee Head' ? 'selected' : '' }}>Committee Head</option>
-                                <option value="Secretary" {{ old('roles') === 'Secretary' ? 'selected' : '' }}>Secretary</option>
-                                <option value="Treasurer" {{ old('roles') === 'Treasurer' ? 'selected' : '' }}>Treasurer</option>
-                                <option value="Admin" {{ old('roles') === 'Admin' ? 'selected' : '' }}>Admin</option>
-                            </select>
-                            <span class="field-hint">Defaults to Member if no officer or committee role is selected.</span>
                         </div>
 
                         <div class="form-group full-width">
@@ -442,5 +468,50 @@
         </section>
     </main>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const roleSelect = document.getElementById('roles');
+            const statusSelect = document.getElementById('student_status');
+            const studentIdInput = document.getElementById('student_number');
+
+            function syncRoleFields() {
+                const isStudent = roleSelect.value === 'Student';
+                statusSelect.disabled = !isStudent;
+                statusSelect.required = isStudent;
+                studentIdInput.required = isStudent;
+            }
+
+            syncRoleFields();
+            roleSelect.addEventListener('change', syncRoleFields);
+        });
+    </script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roleSelect = document.getElementById('roles');
+        const statusSelect = document.getElementById('student_status');
+        const studentIdInput = document.getElementById('student_number');
+        const courseYearInput = document.getElementById('course_year');
+        const studentIdHint = document.getElementById('studentIdHint');
+        const courseYearHint = document.getElementById('courseYearHint');
+
+        function syncRoleFields() {
+            const isStudent = roleSelect.value === 'Student';
+
+            statusSelect.disabled = !isStudent;
+            statusSelect.required = isStudent;
+
+            studentIdInput.required = isStudent;
+            courseYearInput.required = isStudent;
+
+            const tagText = isStudent ? '(Required for Students)' : '(Optional)';
+            if (studentIdHint) studentIdHint.textContent = tagText;
+            if (courseYearHint) courseYearHint.textContent = tagText;
+            if (sectionHint) sectionHint.textContent = tagText;
+        }
+
+        syncRoleFields();
+        roleSelect.addEventListener('change', syncRoleFields);
+    });
+</script>
 </body>
 </html>
