@@ -36,10 +36,13 @@
 </header>
 
 <div class="app-shell">
-    <aside class="sidebar">
-        <div>
-            <div class="nav-section-label">Operations</div>
-            <ul class="nav-list">
+  <aside class="sidebar">
+    <div>
+        <div class="nav-section-label">Operations</div>
+        <ul class="nav-list">
+            @if (request()->is('adviser*') || auth()->user()?->can('adviser'))
+                @include('partials.adviser-nav')
+            @else
                 <li><a href="{{ route('dashboard') }}" @class(['nav-link', 'active' => request()->routeIs('dashboard')])>Dashboard</a></li>
                 <li><a href="{{ url('/membermodule') }}" @class(['nav-link', 'active' => request()->is('membermodule*')])>Members</a></li>
                 @if (Route::has('events.index'))
@@ -51,21 +54,22 @@
                     <li><a href="{{ route('reports.index') }}" @class(['nav-link', 'active' => request()->routeIs('reports.*')])>Reports</a></li>
                 @endcan
                 <li><a href="{{ route('settings.index') }}" @class(['nav-link', 'active' => request()->routeIs('settings.*')])>Settings</a></li>
-            </ul>
-        </div>
-
-        <div class="sidebar-footer">
-            <div>Active Term: {{ $activeTerm }}</div>
-            @if (Route::has('logout'))
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="logout-link">Log Out</button>
-                </form>
-            @else
-                <a href="/login" class="logout-link">Log Out</a>
             @endif
-        </div>
-    </aside>
+        </ul>
+    </div>
+
+    <div class="sidebar-footer">
+        <div>Active Term: {{ $activeTerm }}</div>
+        @if (Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="logout-link">Log Out</button>
+            </form>
+        @else
+            <a href="/login" class="logout-link">Log Out</a>
+        @endif
+    </div>
+</aside>
 
     <main class="main-content">
         @if (session('success'))

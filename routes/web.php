@@ -135,3 +135,4 @@ Route::middleware('auth')->group(function () {
         Route::put('/settings/organization', [SettingController::class, 'updateOrganization'])->name('settings.organization');
     });
 });
+require __DIR__.'/adviser.php';
