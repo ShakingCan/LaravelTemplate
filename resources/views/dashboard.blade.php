@@ -8,6 +8,13 @@
             <h1 class="page-title">Dashboard</h1>
             <p class="page-subtitle">Welcome back, {{ auth()->user()->name }}.</p>
         </div>
+        <div class="header-actions">
+            <a class="btn" href="{{ route('announcements.index') }}">Manage Announcements</a>
+            <a class="btn" href="{{ route('documents.index') }}">Manage Documents</a>
+            @if (Route::has('activity-logs.index'))
+                <a class="btn" href="{{ route('activity-logs.index') }}">Full Activity Log</a>
+            @endif
+        </div>
     </div>
 
     @include('partials.stats', ['stats' => [
@@ -19,7 +26,10 @@
 
     <div class="two-col">
         <section class="table-card">
-            <h2 class="card-title">Latest Announcements</h2>
+            <div class="card-head">
+                <h2 class="card-title">Latest Announcements</h2>
+                <a class="btn btn-sm" href="{{ route('announcements.index') }}">View All</a>
+            </div>
             <table><tbody>
                 @forelse ($announcements as $a)
                     <tr><td>
@@ -33,7 +43,10 @@
         </section>
 
         <section class="table-card">
-            <h2 class="card-title">Recent Documents</h2>
+            <div class="card-head">
+                <h2 class="card-title">Recent Documents</h2>
+                <a class="btn btn-sm" href="{{ route('documents.index') }}">View All</a>
+            </div>
             <table><tbody>
                 @forelse ($documents as $d)
                     <tr>
@@ -48,7 +61,12 @@
     </div>
 
     <section class="table-card">
-        <h2 class="card-title">Recent Activity</h2>
+        <div class="card-head">
+            <h2 class="card-title">Recent Activity</h2>
+            @if (Route::has('activity-logs.index'))
+                <a class="btn btn-sm" href="{{ route('activity-logs.index') }}">View Archive</a>
+            @endif
+        </div>
         <table>
             <thead><tr><th>Module</th><th>Activity</th><th>By</th><th>When</th></tr></thead>
             <tbody>

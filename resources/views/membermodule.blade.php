@@ -596,13 +596,11 @@
                 <div class="nav-section-label">Operations</div>
                 <ul class="nav-list">
                     <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a></li>
-                    <li><a href="#" class="nav-link">Members</a></li>
-                    <li><a href="{{ route('events.index') }}"
-   class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>
-    Events &amp; Calendar
-</a></li>
+                    <li><a href="{{ route('membermodule') }}" @class(['nav-link', 'active' => request()->routeIs('membermodule', 'members.*')])>Members</a></li>
+                    <li><a href="{{ route('events.index') }}"class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>Events &amp; Calendar</a></li>
                    <li><a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}">Documents</a></li>
                     <li><a href="{{ route('announcements.index') }}" class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">Announcements</a></li>
+                    <li><a href="{{ route('activity-logs.index') }}" @class(['nav-link', 'active' => request()->routeIs('activity-logs.*')])>Activity Logs</a></li>
                     <li><a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a></li>
                     <li><a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">Settings</a></li>
              

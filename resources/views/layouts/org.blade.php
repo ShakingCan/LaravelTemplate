@@ -51,7 +51,9 @@
                 <li><a href="{{ route('documents.index') }}" @class(['nav-link', 'active' => request()->routeIs('documents.*')])>Documents</a></li>
                 <li><a href="{{ route('announcements.index') }}" @class(['nav-link', 'active' => request()->routeIs('announcements.*')])>Announcements</a></li>
                 @can('manage-org')
+                <li><a href="{{ route('activity-logs.index') }}" @class(['nav-link', 'active' => request()->routeIs('activity-logs.*')])>Activity Logs</a></li>
                     <li><a href="{{ route('reports.index') }}" @class(['nav-link', 'active' => request()->routeIs('reports.*')])>Reports</a></li>
+                    
                 @endcan
                 <li><a href="{{ route('settings.index') }}" @class(['nav-link', 'active' => request()->routeIs('settings.*')])>Settings</a></li>
             @endif
