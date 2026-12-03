@@ -1,86 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $profile->user->name ?? 'Member' }} — Profile | SITE Org</title>
+@extends('layouts.org')
+@section('title', ($profile->user->name ?? 'Member') . ' — Profile')
+
+@section('content')
     <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: #f4f6f9;
-            color: #1e293b;
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 14px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 16px;
-            color: #0f172a;
-            text-decoration: none;
-        }
-
-        .logo-box {
-            background-color: #2563eb;
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 5px 8px;
-            border-radius: 6px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #334155;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            padding: 8px 14px;
-            border-radius: 8px;
-            text-decoration: none;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .btn:hover {
-            background-color: #f8fafc;
-            border-color: #94a3b8;
-        }
-
-        .container {
-            max-width: 880px;
-            margin: 32px auto;
-            padding: 0 20px 48px;
+        .profile-page-wrap {
+            max-width: 920px;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 20px;
+        }
+
+        .profile-top-bar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
         .profile-hero {
             background-color: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 28px 32px;
+            padding: 24px 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -125,6 +68,7 @@
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
+            margin: 0;
         }
 
         .you-pill {
@@ -177,28 +121,41 @@
             background-color: #fef3c7;
         }
 
-        .details-card {
+        .details-card,
+        .edit-card {
             background-color: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             overflow: hidden;
         }
 
+        .edit-card {
+            display: none;
+            border-color: #bfdbfe;
+        }
+
+        .edit-card.open {
+            display: block;
+        }
+
         .details-header {
-            padding: 18px 28px;
+            padding: 16px 28px;
             border-bottom: 1px solid #f1f5f9;
         }
 
-        .details-header h2 {
-            font-size: 15px;
+        .section-kicker {
+            font-size: 12px;
             font-weight: 700;
-            color: #0f172a;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #2563eb;
+            margin: 0;
         }
 
         .details-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 24px;
             padding: 24px 28px;
         }
 
@@ -244,40 +201,10 @@
             margin-top: 4px;
         }
 
-        @media (max-width: 640px) {
-            .topbar { padding: 14px 16px; }
-            .profile-hero, .details-header, .details-grid { padding-left: 20px; padding-right: 20px; }
-            .details-grid { grid-template-columns: 1fr; }
-        }
-
-        .btn-primary {
-            background-color: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-            cursor: pointer;
-        }
-
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-            border-color: #1d4ed8;
-        }
-
-        .edit-card {
-            display: none;
-            background-color: #ffffff;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .edit-card.open {
-            display: block;
-        }
-
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 20px;
             padding: 24px 28px;
         }
 
@@ -312,6 +239,7 @@
         .form-textarea:focus {
             outline: none;
             border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .field-hint {
@@ -320,10 +248,11 @@
         }
 
         .form-actions {
-            padding: 0 28px 24px;
+            padding: 16px 28px 24px;
             display: flex;
             justify-content: flex-end;
             gap: 10px;
+            border-top: 1px solid #f1f5f9;
         }
 
         .alert-success {
@@ -346,22 +275,33 @@
         }
 
         @media (max-width: 640px) {
-            .form-grid { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; }
-            .form-actions { padding-left: 20px; padding-right: 20px; }
+            .profile-hero,
+            .details-header,
+            .details-grid,
+            .form-grid,
+            .form-actions {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            .details-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
-</head>
-<body>
 
-    <header class="topbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span>SITE Org</span>
-        </a>
-        <button type="button" class="btn" onclick="history.back()">&larr; Back</button>
-    </header>
+    <div class="profile-page-wrap">
+        <div class="profile-top-bar">
+            <div>
+                <span class="term-pill">MEMBER PROFILE</span>
+                <h1 class="page-title">{{ $profile->user->name ?? 'Member Profile' }}</h1>
+                <p class="page-subtitle">Academic details, organization role, and member information.</p>
+            </div>
+            <div>
+                <button type="button" class="btn" onclick="history.back()">&larr; Back</button>
+            </div>
+        </div>
 
-    <main class="container">
         @if (session('status'))
             <div class="alert-success">{{ session('status') }}</div>
         @endif
@@ -415,7 +355,7 @@
         @if ($isOwnProfile)
             <section id="editProfileCard" class="edit-card {{ $errors->any() ? 'open' : '' }}">
                 <div class="details-header">
-                    <h2>Edit Personal Details</h2>
+                    <h2 class="section-kicker">Edit Personal Details</h2>
                 </div>
 
                 <form action="{{ route('members.update', $profile->id) }}" method="POST" enctype="multipart/form-data">
@@ -502,7 +442,8 @@
 
         <section class="details-card">
             <div class="details-header">
-                <h2>Academic &amp; Organization Record</h2>
+                <h2 class="section-kicker">
+                    Academic &amp; Organization Record</h2>
             </div>
 
             <div class="details-grid">
@@ -564,7 +505,7 @@
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
     @if ($isOwnProfile)
         <script>
@@ -587,5 +528,4 @@
             });
         </script>
     @endif
-</body>
-</html>
+@endsection

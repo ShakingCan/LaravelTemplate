@@ -178,7 +178,7 @@
                             placeholder="Search activity description, module, or user name..."
                             class="filter-search-input"
                         >
-                        <button type="submit" class="btn">Search</button>
+                        <button type="submit" class="btn btn-primary">Search</button>
                     </div>
 
                     <div class="filter-date-group">

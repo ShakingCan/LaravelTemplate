@@ -550,7 +550,7 @@
     <header class="topbar">
         <a href="/index" class="brand">
             <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+            <span class="brand-name">BITS OrgS</span>
         </a>
 
         <div class="topbar-search">

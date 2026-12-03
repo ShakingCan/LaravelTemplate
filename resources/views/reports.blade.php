@@ -2,33 +2,19 @@
 @section('title', 'Reports')
 
 @section('content')
-    <div class="page-header">
+    <div class="page-header" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
         <div>
             <span class="term-pill">ANALYTICS &amp; EXPORTS</span>
             <h1 class="page-title">Reports</h1>
             <p class="page-subtitle">Generate a snapshot of your records and export it as CSV.</p>
         </div>
+
+        <div>
+            <a class="btn btn-primary" href="{{ route('reports.create') }}">+ Generate Report</a>
+        </div>
     </div>
 
     @include('partials.stats')
-
-    <details class="panel">
-        <summary class="btn btn-primary">+ Generate Report</summary>
-        <form class="form-box" action="{{ route('reports.store') }}" method="POST">
-            @csrf
-            <label class="field">Title <input type="text" name="title" value="{{ old('title') }}" required></label>
-            <label class="field">Type
-                <select name="type">
-                    @foreach (\App\Models\Report::TYPES as $key => $label)
-                        <option value="{{ $key }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label class="field">Records created from <input type="date" name="date_from"></label>
-            <label class="field">Records created until <input type="date" name="date_to"></label>
-            <button type="submit" class="btn btn-primary">Generate</button>
-        </form>
-    </details>
 
     <section class="filter-card">
         <form class="filter-row" action="{{ route('reports.index') }}" method="GET">
@@ -71,20 +57,4 @@
         </table>
         @include('partials.pagination', ['items' => $reports])
     </section>
-
-    @if ($selected)
-        <section class="table-card">
-            <h2 class="card-title">Preview: {{ $selected->title }}</h2>
-            <table>
-                <thead><tr>@foreach ($selected->data['columns'] as $column)<th>{{ $column }}</th>@endforeach</tr></thead>
-                <tbody>
-                    @forelse ($selected->data['rows'] as $row)
-                        <tr>@foreach ($row as $cell)<td>{{ $cell }}</td>@endforeach</tr>
-                    @empty
-                        <tr><td colspan="{{ count($selected->data['columns']) }}" class="empty-state">No records matched.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </section>
-    @endif
 @endsection

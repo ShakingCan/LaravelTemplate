@@ -2,29 +2,21 @@
 @section('title', 'Documents')
 
 @section('content')
-    <div class="page-header">
+    <div class="page-header" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
         <div>
             <span class="term-pill">FILE REPOSITORY</span>
             <h1 class="page-title">Documents</h1>
             <p class="page-subtitle">Minutes, resolutions, forms and other organization files.</p>
         </div>
+
+        @can('manage-org')
+            <div>
+                <a class="btn btn-primary" href="{{ route('documents.create') }}">+ Upload Document</a>
+            </div>
+        @endcan
     </div>
 
     @include('partials.stats')
-
-    @can('manage-org')
-        <details class="panel">
-            <summary class="btn btn-primary">+ Upload Document</summary>
-            <form class="form-box" action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                @include('partials.document-fields', ['document' => null])
-                <label class="field">File (max 10 MB)
-                    <input type="file" name="file" required>
-                </label>
-                <button type="submit" class="btn btn-primary">Upload</button>
-            </form>
-        </details>
-    @endcan
 
     <section class="filter-card">
         <form class="filter-row" action="{{ route('documents.index') }}" method="GET">
@@ -40,7 +32,7 @@
                     <option value="{{ $key }}" @selected(($filters['sort'] ?? 'newest') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="btn">Search</button>
+            <button type="submit" class="btn btn-primary">Search</button>
         </form>
     </section>
 
@@ -58,14 +50,7 @@
                             <div class="actions">
                                 <a class="btn" href="{{ route('documents.download', $document) }}">Download</a>
                                 @can('manage-org')
-                                    <details>
-                                        <summary class="btn">Edit</summary>
-                                        <form class="form-box" action="{{ route('documents.update', $document) }}" method="POST">
-                                            @csrf @method('PUT')
-                                            @include('partials.document-fields')
-                                            <button type="submit" class="btn btn-primary">Save</button>
-                                        </form>
-                                    </details>
+                                    <a class="btn" href="{{ route('documents.edit', $document) }}">Edit</a>
                                     <form action="{{ route('documents.destroy', $document) }}" method="POST" onsubmit="return confirm('Delete this document?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-danger">Delete</button>
