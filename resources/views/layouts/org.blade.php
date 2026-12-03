@@ -26,7 +26,20 @@
             <div class="admin-name">{{ $currentUserProfileName }}</div>
             <div class="admin-role">{{ $currentUserRoles }}</div>
         </div>
-        <div class="avatar-circle">{{ $initials }}</div>
+        @php
+    $navAvatar = $currentUserAvatarPath ?? (auth()->user()?->memberProfile?->avatar_path ?? null);
+@endphp
+
+@if (!empty($navAvatar))
+    <img
+        src="{{ asset('storage/' . $navAvatar) }}"
+        alt="{{ $currentUserProfileName ?? 'Profile' }}"
+        class="avatar-circle"
+        style="object-fit: cover;"
+    >
+@else
+    <div class="avatar-circle">{{ $initials }}</div>
+@endif
         @if ($currentUserProfileId && Route::has('members.show'))
             <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
         @elseif (Route::has('profile.create'))
