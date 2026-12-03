@@ -4,18 +4,24 @@
 @section('content')
     <style>
         .report-view-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .report-view-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.report-view-header > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-view-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
         .report-meta-card {
             background: #ffffff;
             border: 1px solid #e5e7eb;

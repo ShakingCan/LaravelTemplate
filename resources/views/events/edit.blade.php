@@ -1,13 +1,187 @@
-@extends('layouts.org')
-@section('title', 'Create New Event')
-
-@section('content')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event — SITE Org</title>
     <style>
-        .event-form-wrap {
-            max-width: 960px;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 64px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #111827;
+            flex-shrink: 0;
+        }
+
+        .logo-box {
+            width: 38px;
+            height: 38px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .admin-meta {
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        .admin-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .admin-role {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background-color: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-shell {
+            display: flex;
+            flex: 1;
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar {
+            width: 230px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .nav-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9ca3af;
+            padding: 0 10px;
+            margin-bottom: 8px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .nav-link:hover {
+            background-color: #f4f6f9;
+            color: #111827;
+        }
+
+        .nav-link.active {
+            background-color: #eff6ff;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .logout-link {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1160px;
             margin: 0 auto;
         }
-        .event-form-header {
+
+        .page-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -15,51 +189,111 @@
             gap: 16px;
             margin-bottom: 22px;
         }
+
+        .term-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #2563eb;
+            background-color: #eff6ff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+        }
+
+        .btn:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
         .form-card {
             background-color: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 26px 28px;
+            border-radius: 10px;
+            padding: 24px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
         }
+
         .section-heading {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: #2563eb;
             margin-bottom: 14px;
             padding-bottom: 8px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f3f4f6;
         }
+
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(220px, 1fr));
-            gap: 16px 20px;
+            gap: 16px;
             margin-bottom: 24px;
         }
+
         .form-group {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
+
         .form-group.full {
             grid-column: 1 / -1;
         }
-        .form-card label {
+
+        label {
             font-size: 12px;
             font-weight: 700;
             color: #374151;
         }
+
         .req {
             color: #dc2626;
         }
-        .form-card input[type="text"],
-        .form-card input[type="number"],
-        .form-card input[type="datetime-local"],
-        .form-card input[type="file"],
-        .form-card select,
-        .form-card textarea {
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        input[type="file"],
+        select,
+        textarea {
             width: 100%;
             padding: 9px 12px;
             border: 1px solid #d1d5db;
@@ -68,21 +302,24 @@
             color: #1f2937;
             background-color: #ffffff;
         }
-        .form-card input:focus,
-        .form-card select:focus,
-        .form-card textarea:focus {
+
+        input:focus,
+        select:focus,
+        textarea:focus {
             outline: none;
             border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
-        .form-card textarea {
+
+        textarea {
             min-height: 100px;
             resize: vertical;
         }
+
         .hint {
             font-size: 11px;
             color: #6b7280;
         }
+
         .checkbox-card {
             display: flex;
             align-items: center;
@@ -90,136 +327,231 @@
             padding: 12px 14px;
             border: 1px solid #e5e7eb;
             border-radius: 8px;
-            background-color: #f8fafc;
-            cursor: pointer;
+            background-color: #f9fafb;
         }
+
         .checkbox-card input[type="checkbox"] {
             width: 16px;
             height: 16px;
             accent-color: #2563eb;
         }
+
+        .error-box {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .error-box ul {
+            margin-left: 18px;
+            margin-top: 6px;
+        }
+
         .form-actions {
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            padding-top: 18px;
-            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
         }
+
         @media (max-width: 768px) {
             .form-grid {
                 grid-template-columns: 1fr;
             }
         }
     </style>
+</head>
+<body>
 
-    <div class="event-form-wrap">
-        <div class="event-form-header">
-            <div>
-                <span class="term-pill">EVENTS &amp; CALENDAR</span>
-                <h1 class="page-title">Create New Activity / Event</h1>
-                <p class="page-subtitle">Schedule an organization workshop, assembly, hackathon, or draft proposal.</p>
+    <header class="topbar">
+        <a href="/index" class="brand">
+            <div class="logo-box">&lt;/&gt;</div>
+            <span class="brand-name">SITE Org</span>
+        </a>
+
+        <div class="topbar-right">
+            <div class="admin-meta">
+                <div class="admin-name">{{ $currentUserProfileName }}</div>
+                <div class="admin-role">{{ $currentUserRoles }}</div>
             </div>
-
-            <a href="{{ route('events.index') }}" class="btn">&larr; Back to Events</a>
+            <div class="avatar-circle">{{ $initials }}</div>
+            @if ($currentUserProfileId)
+                <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
+            @else
+                <a href="{{ route('profile.create') }}" class="btn">Complete Profile</a>
+            @endif
         </div>
+    </header>
 
-        <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data" class="form-card">
-            @csrf
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="nav-section-label">Operations</div>
+                <ul class="nav-list">
+                    <li><a href="/index" class="nav-link">Dashboard</a></li>
+                    <li><a href="{{ route('membermodule') }}" class="nav-link {{ request()->routeIs('membermodule') || request()->routeIs('members.*') ? 'active' : '' }}">Members</a></li>
+                    <li><a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}">Events &amp; Calendar</a></li>
+                    <li><a href="#" class="nav-link">Documents</a></li>
+                    <li><a href="#" class="nav-link">Announcements</a></li>
+                    <li><a href="#" class="nav-link">Reports</a></li>
+                    <li><a href="#" class="nav-link">Settings</a></li>
+                </ul>
+            </div>
 
-            <div class="section-heading">1. Event Identity &amp; Classification</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="title">Event Title <span class="req">*</span></label>
-                    <input type="text" id="title" name="title" value="{{ old('title') }}" placeholder="e.g., SITE Annual Tech Summit 2026" required>
+            <div class="sidebar-footer">
+                <div>Active Term Slot</div>
+                <a href="/login" class="logout-link">Log Out</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <span class="term-pill">EVENTS &amp; CALENDAR</span>
+                    <h1 class="page-title">Edit Event</h1>
+                    <p class="page-subtitle">Update details, schedule, venue, or status for <strong>{{ $event->title }}</strong>.</p>
                 </div>
 
-                <div class="form-group">
-                    <label for="code">Event Code</label>
-                    <input type="text" id="code" name="code" value="{{ old('code') }}" placeholder="Leave blank to auto-generate (e.g., EVT-2026-A1B2)">
-                    <span class="hint">Optional unique identifier for permits and attendance sheets.</span>
-                </div>
+                <button type="button"
+                        class="btn"
+                        onclick="window.history.length > 1 ? history.back() : (window.location.href = '{{ route('events.index') }}')">
+                    &larr; Back
+                </button>
+            </div>
 
-                <div class="form-group">
-                    <label for="category">Category <span class="req">*</span></label>
-                    <select id="category" name="category" required>
-                        @foreach (['General', 'Technical Skills', 'Constitutional', 'Product Design', 'Seminar / Talk', 'Social & Community'] as $cat)
-                            <option value="{{ $cat }}" {{ old('category', 'General') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+            @if ($errors->any())
+                <div class="error-box">
+                    <strong>Please fix the following before saving:</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
                         @endforeach
-                    </select>
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('events.update', $event) }}" method="POST" enctype="multipart/form-data" class="form-card">
+                @csrf
+                @method('PUT')
+
+                <div class="section-heading">1. Event Identity &amp; Classification</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">Event Title <span class="req">*</span></label>
+                        <input type="text" id="title" name="title" value="{{ old('title', $event->title) }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Event Code</label>
+                        <input type="text" id="code" name="code" value="{{ old('code', $event->code) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category <span class="req">*</span></label>
+                        <select id="category" name="category" required>
+                            @foreach (['General', 'Technical Skills', 'Constitutional', 'Product Design', 'Seminar / Talk', 'Social & Community', 'Workshop', 'Business', 'Conference', 'Sports', 'Hobby'] as $cat)
+                                <option value="{{ $cat }}" {{ old('category', $event->category) === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Publication Status <span class="req">*</span></label>
+                        @php $currentStatus = old('status', $event->status); @endphp
+                        <select id="status" name="status" required>
+                            <option value="upcoming" {{ $currentStatus === 'upcoming' ? 'selected' : '' }}>Upcoming</option>
+                            <option value="active" {{ $currentStatus === 'active' ? 'selected' : '' }}>Active / Registration Open</option>
+                            <option value="ongoing" {{ $currentStatus === 'ongoing' ? 'selected' : '' }}>Ongoing</option>
+                            <option value="draft" {{ $currentStatus === 'draft' ? 'selected' : '' }}>Draft Proposal</option>
+                            <option value="completed" {{ $currentStatus === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="cancelled" {{ $currentStatus === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="description">Description &amp; Agenda</label>
+                        <textarea id="description" name="description">{{ old('description', $event->description) }}</textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="checkbox-card" for="is_featured">
+                            <input type="checkbox" id="is_featured" name="is_featured" value="1" {{ old('is_featured', $event->is_featured) ? 'checked' : '' }}>
+                            <span>
+                                <strong>Pin as Featured Flagship Event</strong>
+                                <span class="hint" style="display: block;">Highlights this event in the top banner on the Events &amp; Calendar dashboard.</span>
+                            </span>
+                        </label>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="status">Publication Status <span class="req">*</span></label>
-                    <select id="status" name="status" required>
-                        <option value="upcoming" {{ old('status', 'upcoming') === 'upcoming' ? 'selected' : '' }}>Upcoming</option>
-                        <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>Active / Registration Open</option>
-                        <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft Proposal</option>
-                        <option value="completed" {{ old('status') === 'completed' ? 'selected' : '' }}>Completed</option>
-                    </select>
+                <div class="section-heading">2. Schedule, Venue &amp; Capacity</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="starts_at">Start Date &amp; Time <span class="req">*</span></label>
+                        <input type="datetime-local"
+                               id="starts_at"
+                               name="starts_at"
+                               value="{{ old('starts_at', optional($event->starts_at)->format('Y-m-d\TH:i')) }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ends_at">End Date &amp; Time</label>
+                        <input type="datetime-local"
+                               id="ends_at"
+                               name="ends_at"
+                               value="{{ old('ends_at', optional($event->ends_at)->format('Y-m-d\TH:i')) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="venue">Assigned Venue</label>
+                        <input type="text" id="venue" name="venue" value="{{ old('venue', $event->venue) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="capacity">Seat Capacity <span class="req">*</span></label>
+                        <input type="number" id="capacity" name="capacity" min="1" max="10000" value="{{ old('capacity', $event->capacity) }}" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="registered_count">Registered Attendees</label>
+                        <input type="number" id="registered_count" name="registered_count" min="0" max="10000" value="{{ old('registered_count', $event->registered_count) }}">
+                    </div>
                 </div>
 
-                <div class="form-group full">
-                    <label for="description">Description &amp; Agenda</label>
-                    <textarea id="description" name="description" placeholder="Outline the event objectives, tracks, speakers, or clearance notes...">{{ old('description') }}</textarea>
+                <div class="section-heading">3. Coordinator &amp; Media</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="organizer_name">Organizer / Lead Name</label>
+                        <input type="text" id="organizer_name" name="organizer_name" value="{{ old('organizer_name', $event->organizer_name) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organizer_role">Organizer Role / Committee</label>
+                        <input type="text" id="organizer_role" name="organizer_role" value="{{ old('organizer_role', $event->organizer_role) }}">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="cover_image">Cover Banner / Poster Image</label>
+                        <input type="file" id="cover_image" name="cover_image" accept="image/png,image/jpeg,image/webp">
+                        @if ($event->cover_image)
+                            <span class="hint">Current image: {{ $event->cover_image }}</span>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="form-group full">
-                    <label class="checkbox-card" for="is_featured">
-                        <input type="checkbox" id="is_featured" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}>
-                        <span>
-                            <strong>Pin as Featured Flagship Event</strong>
-                            <span class="hint" style="display: block;">Highlights this event in the top banner on the Events &amp; Calendar dashboard.</span>
-                        </span>
-                    </label>
+                <div class="form-actions">
+                    <a href="{{ route('events.index') }}" class="btn">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Event</button>
                 </div>
-            </div>
-
-            <div class="section-heading">2. Schedule, Venue &amp; Capacity</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="starts_at">Start Date &amp; Time <span class="req">*</span></label>
-                    <input type="datetime-local" id="starts_at" name="starts_at" value="{{ old('starts_at') }}" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="ends_at">End Date &amp; Time</label>
-                    <input type="datetime-local" id="ends_at" name="ends_at" value="{{ old('ends_at') }}">
-                </div>
-
-                <div class="form-group">
-                    <label for="venue">Assigned Venue</label>
-                    <input type="text" id="venue" name="venue" value="{{ old('venue') }}" placeholder="e.g., Main Gymnasium / Computer Lab 4">
-                </div>
-
-                <div class="form-group">
-                    <label for="capacity">Seat Capacity <span class="req">*</span></label>
-                    <input type="number" id="capacity" name="capacity" min="1" max="10000" value="{{ old('capacity', 100) }}" required>
-                </div>
-            </div>
-
-            <div class="section-heading">3. Coordinator &amp; Media</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="organizer_name">Organizer / Lead Name</label>
-                    <input type="text" id="organizer_name" name="organizer_name" value="{{ old('organizer_name', $currentUserProfileName) }}">
-                </div>
-
-                <div class="form-group">
-                    <label for="organizer_role">Organizer Role / Committee</label>
-                    <input type="text" id="organizer_role" name="organizer_role" value="{{ old('organizer_role', $currentUserRoles) }}">
-                </div>
-
-                <div class="form-group full">
-                    <label for="cover_image">Cover Banner / Poster Image</label>
-                    <input type="file" id="cover_image" name="cover_image" accept="image/png,image/jpeg,image/webp">
-                    <span class="hint">Optional JPG, PNG, or WebP up to 2MB.</span>
-                </div>
-            </div>
-
-            <div class="form-actions">
-                <a href="{{ route('events.index') }}" class="btn">Cancel</a>
-                <button type="submit" class="btn btn-primary">Save Event</button>
-            </div>
-        </form>
+            </form>
+        </main>
     </div>
-@endsection
+
+</body>
+</html>

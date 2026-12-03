@@ -44,11 +44,7 @@
                 @include('partials.adviser-nav')
             @else
                 <li><a href="{{ route('dashboard') }}" @class(['nav-link', 'active' => request()->routeIs('dashboard')])>Dashboard</a></li>
-                <li>
-    <a href="{{ url('/membermodule') }}" @class(['nav-link', 'active' => request()->is('membermodule*', 'members*') || request()->routeIs('membermodule', 'members.*')])>
-        Members
-    </a>
-</li>
+                <li><a href="{{ url('/membermodule') }}" @class(['nav-link', 'active' => request()->is('membermodule*', 'members*') || request()->routeIs('membermodule', 'members.*')])>Members</a></li>
                 @if (Route::has('events.index'))
                     <li><a href="{{ route('events.index') }}" @class(['nav-link', 'active' => request()->routeIs('events.*')])>Events &amp; Calendar</a></li>
                 @endif
