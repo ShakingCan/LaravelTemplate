@@ -89,6 +89,12 @@
             gap: 14px;
         }
 
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
         .register-card input {
             padding: 10px 12px;
             border: 1px solid #d1d5db;
@@ -99,6 +105,15 @@
         .register-card input:focus {
             outline: none;
             border-color: #2563eb;
+        }
+
+        .register-card input.input-error {
+            border-color: #dc2626;
+        }
+
+        .error-text {
+            color: #dc2626;
+            font-size: 12.5px;
         }
 
         .register-card button {
@@ -142,18 +157,57 @@
     <header class="navbar">
         <a href="/index" class="brand">
             <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+            <span class="brand-name">BITS OrgS</span>
         </a>
     </header>
 
     <main class="main-container">
         <div class="register-card">
             <h2>Register</h2>
-            <form action="/register" method="POST">
+            <form action="/register" method="POST" novalidate>
                 @csrf
-                <input name="name" type="text" placeholder="name" required>
-                <input name="email" type="text" placeholder="email" required>
-                <input name="password" type="password" placeholder="password" required>
+
+                <div class="field-group">
+                    <input
+                        name="name"
+                        type="text"
+                        placeholder="name"
+                        value="{{ old('name') }}"
+                        class="{{ $errors->has('name') ? 'input-error' : '' }}"
+                        required
+                    >
+                    @error('name')
+                        <p class="error-text">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="field-group">
+                    <input
+                        name="email"
+                        type="email"
+                        placeholder="email"
+                        value="{{ old('email') }}"
+                        class="{{ $errors->has('email') ? 'input-error' : '' }}"
+                        required
+                    >
+                    @error('email')
+                        <p class="error-text">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="field-group">
+                    <input
+                        name="password"
+                        type="password"
+                        placeholder="password"
+                        class="{{ $errors->has('password') ? 'input-error' : '' }}"
+                        required
+                    >
+                    @error('password')
+                        <p class="error-text">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <button type="submit">Register</button>
             </form>
 

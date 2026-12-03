@@ -101,6 +101,16 @@
             border-color: #2563eb;
         }
 
+        .login-card input.input-error {
+            border-color: #dc2626;
+        }
+
+        .error-text {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: -6px;
+        }
+
         .login-card button {
             padding: 10px;
             background-color: #2563eb;
@@ -142,7 +152,7 @@
     <header class="navbar">
         <a href="/index" class="brand">
             <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+            <span class="brand-name">BITS OrgS</span>
         </a>
     </header>
 
@@ -151,8 +161,28 @@
             <h2>Login</h2>
             <form action="/login" method="POST">
                 @csrf
-                <input name="loginname" type="text" placeholder="name" required>
-                <input name="loginpassword" type="password" placeholder="password" required>
+                <input
+                    name="loginname"
+                    type="text"
+                    placeholder="name"
+                    value="{{ old('loginname') }}"
+                    class="{{ $errors->has('loginname') ? 'input-error' : '' }}"
+                    required
+                >
+                <input
+                    name="loginpassword"
+                    type="password"
+                    placeholder="password"
+                    class="{{ $errors->has('loginpassword') || $errors->has('loginname') ? 'input-error' : '' }}"
+                    required
+                >
+
+                @if ($errors->has('loginname'))
+                    <p class="error-text">{{ $errors->first('loginname') }}</p>
+                @elseif ($errors->has('loginpassword'))
+                    <p class="error-text">{{ $errors->first('loginpassword') }}</p>
+                @endif
+
                 <button type="submit">Login</button>
             </form>
 
