@@ -673,10 +673,17 @@
                 </ul>
             </div>
 
-            <div class="sidebar-footer">
-                <div>Active Term Slot</div>
-                <a href="/login" class="logout-link">Log Out</a>
-            </div>
+           <div class="sidebar-footer">
+        <div>Active Term: {{ $activeTerm }}</div>
+        @if (Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="logout-link">Log Out</button>
+            </form>
+        @else
+            <a href="/login" class="logout-link">Log Out</a>
+        @endif
+    </div>
         </aside>
 
         <!-- =================================================================

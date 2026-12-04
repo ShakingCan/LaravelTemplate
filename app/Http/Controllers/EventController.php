@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\ActivityLog;
 use Illuminate\Support\Str;
+
 class EventController extends Controller
 {
  public function index(Request $request)
-    {
+    {   
+      $activeTerm = \App\Models\Setting::forScope('org')['active_term'] ?? 'Active Term Slot';
         $filter = $request->query('filter', 'all');
         $search = trim((string) $request->query('q', ''));
         $view   = $request->query('view', 'list'); // 'list' or 'calendar'
@@ -126,7 +128,9 @@ $stats = [
             'currentUserProfileName',
             'currentUserRoles',
             'initials',
-            'currentUserProfileId'
+            'currentUserProfileId',
+            'activeTerm'
+            
         ));
     }
 
