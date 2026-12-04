@@ -1,5 +1,6 @@
 @php
-    $orgName = $org['org_name'] ?? 'SITE Org';
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null; // e.g. asset('images/logo.png') or $org['logo_path']
     $accent = $org['accent_color'] ?? '#2563eb';
     $defaultTheme = ($org['theme_mode'] ?? 'light') === 'dark' ? 'dark' : 'light';
     $heroTitle = $org['hero_title'] ?? 'Society of Information Technology Enthusiasts';
@@ -75,6 +76,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .brand-name {
@@ -154,12 +164,17 @@
 
     <header class="navbar">
         <a href="/" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
             <span class="brand-name">{{ $orgName }}</span>
         </a>
 
         <div class="nav-actions">
-            
             <a href="/login" class="btn btn-login">Log In</a>
             <a href="/signup" class="btn btn-signup">Sign Up</a>
         </div>

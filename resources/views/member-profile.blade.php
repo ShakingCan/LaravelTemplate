@@ -288,6 +288,8 @@
                 grid-template-columns: 1fr;
             }
         }
+        
+
     </style>
 
     <div class="profile-page-wrap">

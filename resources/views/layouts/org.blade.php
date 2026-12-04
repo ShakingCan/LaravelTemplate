@@ -1,3 +1,8 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,9 +18,19 @@
 <body>
 <header class="topbar">
     <a href="{{ route('dashboard') }}" class="brand">
-        <div class="logo-box">&lt;/&gt;</div>
-        <span class="brand-name">BITS OrgS</span>
+        
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
     </a>
+
+      
+        
 
     <form class="topbar-search" action="{{ route('documents.index') }}" method="GET">
         <input type="text" name="search" placeholder="Search documents..." aria-label="Search documents">

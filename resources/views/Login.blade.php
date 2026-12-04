@@ -1,3 +1,8 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,12 +11,12 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Login — SITE Org</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+      *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
 
         body {
             background-color: #f4f6f9;
@@ -38,18 +43,28 @@
             color: #111827;
         }
 
-        .logo-box {
-            width: 40px;
-            height: 40px;
-            background-color: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 18px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+      .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
 
         .brand-name {
             font-size: 20px;
@@ -150,9 +165,15 @@
 <body>
 
     <header class="navbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">BITS OrgS</span>
+              <a href="/" class="brand">
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
         </a>
     </header>
 

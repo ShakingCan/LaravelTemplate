@@ -1,10 +1,14 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Sign Up — SITE Org</title>
+    <title>Sign Up — BITS OrgS</title>
     <style>
         * {
             box-sizing: border-box;
@@ -38,18 +42,28 @@
             color: #111827;
         }
 
-        .logo-box {
-            width: 40px;
-            height: 40px;
-            background-color: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 18px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+             .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
 
         .brand-name {
             font-size: 20px;
@@ -155,9 +169,15 @@
 <body>
 
     <header class="navbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">BITS OrgS</span>
+      <a href="/" class="brand">
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
         </a>
     </header>
 
