@@ -10,24 +10,46 @@ use Illuminate\Validation\Rule;
 
 class AnnouncementController extends Controller
 {
-    public function index(Request $request)
+   public function index(Request $request)
     {
-        $filters = $request->validate([
+        $filters =$request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(['draft', 'published'])],
+            'status' => ['nullable', Rule::in(['draft', 'published', 'pinned'])],
         ]);
+
         $base = Announcement::visibleTo($request->user());
 
-        $announcements = (clone $base)->with('author')
-            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['search'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w
+        $featuredAnnouncement = (clone$base)->with('author')
+            ->where('is_pinned', true)
+            ->latest()
+            ->orderByDesc('id')
+            ->first()
+            ?? (clone $base)->with('author')
+                ->live()
+                ->latest()
+                ->orderByDesc('id')
+                ->first();
+
+        $announcements = (clone$base)->with('author')
+            ->when($filters['status'] ?? null, function ($q,$s) {
+                if ($s === 'pinned') {$q->where('is_pinned', true);
+                } elseif ($s === 'published') {$q->live();
+                } else {
+                    $q->where('status',$s);
+                }
+            })
+            ->when($filters['search'] ?? null, fn ($q, $s) =>$q->where(fn ($w) =>$w
                 ->where('title', 'like', "%{$s}%")
                 ->orWhere('body', 'like', "%{$s}%")))
-            ->orderByDesc('is_pinned')->latest()->orderByDesc('id')
-            ->paginate(Setting::perPage())->withQueryString();
+            ->orderByDesc('is_pinned')
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(Setting::perPage())
+            ->withQueryString();
 
         return view('announcements', [
             'announcements' => $announcements,
+            'featuredAnnouncement' => $featuredAnnouncement,
             'filters' => $filters,
             'stats' => [
                 'Total' => (clone $base)->count(),
@@ -96,5 +118,15 @@ class AnnouncementController extends Controller
         $data['expires_at'] = $data['expires_at'] ?? null;
 
         return $data;
+    }
+
+    public function create()
+    {
+        return view('announcements.create');
+    }
+
+    public function edit(Announcement $announcement)
+    {
+        return view('announcements.edit', compact('announcement'));
     }
 }

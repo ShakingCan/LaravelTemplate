@@ -81,7 +81,7 @@ protected function redirectAfterLogin(User $user)
         return redirect()->route('adviser.dashboard'); // or redirect('/adviser/dashboard')
     }
 
-    return redirect('/membermodule');
+    return redirect('/dashboard');
 }
 
     public function register(Request $request)

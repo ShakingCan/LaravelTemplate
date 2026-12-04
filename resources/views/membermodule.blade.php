@@ -15,12 +15,43 @@
            Matches your existing #f4f6f9 background, #2563eb primary accent,
            and Arial font family.
            ===================================================================== */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+      /* Fix typo in [COMMENT 1] */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Add inside [COMMENT 9] after td { ... } */
+.member-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.member-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
         body {
             background-color: #f4f6f9;
@@ -848,9 +879,29 @@ document.addEventListener('DOMContentLoaded', () => {
     <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
        <td><input type="checkbox" class="member-checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
         <td>
-            <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
+    @php
+        $memberName = $profile->user->name ?? 'Unknown User';
+        $rowInitials = collect(explode(' ', trim($memberName)))
+            ->filter()
+            ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+            ->take(2)
+            ->join('') ?: 'U';
+    @endphp
+
+    <div class="member-cell">
+        <div class="member-avatar">
+            @if (!empty($profile->avatar_path))
+                <img src="{{ asset('storage/' . $profile->avatar_path) }}" alt="{{ $memberName }}">
+            @else
+                {{ $rowInitials }}
+            @endif
+        </div>
+        <div>
+            <div class="member-name">{{ $memberName }}</div>
             <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
-        </td>
+        </div>
+    </div>
+</td>
         <td>{{ $profile->student_number ?? '—' }}</td>
         <td>{{ $profile->course_year ?? '—' }} {{ $profile->section ? '- ' . $profile->section : '' }}</td>
         <td>{{ $profile->roles ?? 'Member' }}</td>

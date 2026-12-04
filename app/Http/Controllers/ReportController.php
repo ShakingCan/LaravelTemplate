@@ -18,10 +18,11 @@ class ReportController extends Controller
         return $this->page($request);
     }
 
-    public function show(Request $request, Report $report)
-    {
-        return $this->page($request, $report);
-    }
+    //old show method
+    //public function show(Request $request, Report $report)
+   // {
+   //     return $this->page($request, $report);
+ //   }
 
     public function store(Request $request)
     {
@@ -119,4 +120,18 @@ class ReportController extends Controller
 
         return ['columns' => $columns, 'rows' => $query->get()->map($map)->all()];
     }
+
+        public function create()
+        {
+            return view('reports.create');
+        }
+
+        public function show(Report $report)
+        {
+            return view('reports.show', compact('report'));
+        }
+
+
+
 }
+

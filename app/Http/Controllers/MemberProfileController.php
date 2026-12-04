@@ -157,13 +157,18 @@ public function store(Request $request)
 
     public function batchAction(Request $request)
     {
+        
         $validated = $request->validate([
-            'action'       => ['required', 'in:verify,change_role,delete,reset_password'],
-            'member_ids'   => ['required', 'array', 'min:1'],
-            'member_ids.*' => ['integer', 'exists:member_profiles,id'],
-            'target_role'  => ['required_if:action,change_role', 'nullable', 'string', 'in:' . implode(',', self::ROLES)],
-        ]);
-
+    'action'       => ['required', 'in:verify,change_role,delete,reset_password'],
+    'member_ids'   => ['required', 'array', 'min:1'],
+    'member_ids.*' => ['integer', 'exists:member_profiles,id'],
+    'target_role'  => [
+        'exclude_unless:action,change_role',
+        'required',
+        'string',
+        'in:' . implode(',', self::ROLES),
+    ],
+]);
         $profiles = MemberProfile::with('user')
             ->whereIn('id', $validated['member_ids'])
             ->get();
