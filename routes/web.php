@@ -16,9 +16,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ActivityLogController;
-
-
-
+use App\Http\Controllers\Student\StudentDashboardController;
+use App\Http\Controllers\Student\StudentEventController;
+use App\Http\Controllers\Student\StudentUserController;
+use App\Http\Controllers\Student\StudentAnnouncementController;
+use App\Http\Controllers\Student\StudentDocumentController;
+use App\Http\Controllers\Student\StudentMemberProfileController;
 
 
 //verify stuff
@@ -64,6 +67,31 @@ if(auth()->check()){
 Route::post('/register',[UserController::class, 'register']);
 Route::post('/login',[UserController::class, 'login']);
 Route::post('/logout',[UserController::class, 'logout']);
+
+Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
+    Route::get('/student-dashboard', [StudentDashboardController::class, 'index'])
+        ->name('dashboard');
+
+    Route::get('/membermodule', [StudentMemberProfileController::class, 'index'])
+        ->name('membermodule');
+
+    Route::get('/announcements', [StudentAnnouncementController::class, 'index'])
+        ->name('announcements');
+
+    Route::get('/events', [StudentEventController::class, 'index'])
+        ->name('events');
+
+    Route::get('/documents', [StudentDocumentController::class, 'index'])
+        ->name('documents');
+    
+    Route::get('/student-member-profile', [StudentMemberProfileController::class, 'StudentMemberProfile'])
+        ->name('student-member-profile');
+    
+    Route::put('/student-member-profile/{id}', [StudentMemberProfileController::class, 'update'])
+    ->name('members.update');
+});
+
+
 
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/index', [UserController::class, 'index']);

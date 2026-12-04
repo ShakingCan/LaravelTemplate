@@ -165,7 +165,7 @@
 <body>
 
     <header class="navbar">
-              <a href="/" class="brand">
+              <a href="/index" class="brand">
             <div class="logo-box" aria-hidden="true">
                 @if (!empty($logoUrl))
                     <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
