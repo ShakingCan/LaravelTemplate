@@ -1,3 +1,8 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,18 +56,28 @@
             flex-shrink: 0;
         }
 
-        .logo-box {
-            width: 38px;
-            height: 38px;
-            background-color: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 16px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+             .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
 
         .brand-name {
             font-size: 18px;
@@ -548,9 +563,15 @@
          [COMMENT 7: TOP NAVBAR MARKUP]
          ===================================================================== -->
     <header class="topbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+        <a href="/dashboard" class="brand">
+           <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
         </a>
 
         <div class="topbar-search">
@@ -567,7 +588,20 @@
                 <div class="admin-name">{{ $currentUserProfileName }}</div>
                 <div class="admin-role">{{ $currentUserRoles }}</div>
             </div>
-            <div class="avatar-circle">{{ $initials }}</div>
+            @php
+    $navAvatar = $currentUserAvatarPath ?? (auth()->user()?->memberProfile?->avatar_path ?? null);
+@endphp
+
+@if (!empty($navAvatar))
+    <img
+        src="{{ asset('storage/' . $navAvatar) }}"
+        alt="{{ $currentUserProfileName ?? 'Profile' }}"
+        class="avatar-circle"
+        style="object-fit: cover;"
+    >
+@else
+    <div class="avatar-circle">{{ $initials }}</div>
+@endif
             @if ($currentUserProfileId)
                 <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
             @else
@@ -589,15 +623,23 @@
                     <li><a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}">Events &amp; Calendar</a></li>
                     <li><a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}">Documents</a></li>
                     <li><a href="{{ route('announcements.index') }}" class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">Announcements</a></li>
+                    <li><a href="{{ route('activity-logs.index') }}" @class(['nav-link', 'active' => request()->routeIs('activity-logs.*')])>Activity Logs</a></li>
                     <li><a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a></li>
                     <li><a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">Settings</a></li>
                 </ul>
             </div>
 
             <div class="sidebar-footer">
-                <div>Active Term Slot</div>
-                <a href="/login" class="logout-link">Log Out</a>
-            </div>
+        <div>Active Term: {{ $activeTerm }}</div>
+        @if (Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="logout-link">Log Out</button>
+            </form>
+        @else
+            <a href="/login" class="logout-link">Log Out</a>
+        @endif
+    </div>
         </aside>
 
         <!-- =================================================================

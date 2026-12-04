@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\ActivityLog;
 use Illuminate\Support\Str;
+
 class EventController extends Controller
 {
  public function index(Request $request)
-    {
+    {   
+      $activeTerm = \App\Models\Setting::forScope('org')['active_term'] ?? 'Active Term Slot';
         $filter = $request->query('filter', 'all');
         $search = trim((string) $request->query('q', ''));
         $view   = $request->query('view', 'list'); // 'list' or 'calendar'
@@ -72,9 +74,32 @@ if ($search !== '') {
           ->orWhere('code', 'like', "%{$search}%");
     });
 }
+//old events query
+//$events = $query
+  //  ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
+    //->get();
+
+$windowEnd   = $now->copy()->addDays(28);
+$windowStart = $now->copy()->subDays(28);
 
 $events = $query
-    ->orderByRaw('ABS(TIMESTAMPDIFF(SECOND, starts_at, ?)) ASC', [$now])
+    ->orderByRaw("
+        CASE
+            WHEN status = 'completed' THEN 4
+            WHEN starts_at BETWEEN ? AND ? THEN 1
+            WHEN starts_at > ? THEN 2
+            ELSE 3
+        END ASC
+    ", [$windowStart, $windowEnd, $windowEnd])
+    ->orderByRaw("
+        CASE
+            WHEN status = 'completed' THEN TIMESTAMPDIFF(SECOND, starts_at, ?)
+            WHEN starts_at BETWEEN ? AND ? THEN ABS(TIMESTAMPDIFF(SECOND, starts_at, ?))
+            WHEN starts_at > ? THEN TIMESTAMPDIFF(SECOND, ?, starts_at)
+            ELSE TIMESTAMPDIFF(SECOND, starts_at, ?)
+        END ASC
+    ", [$now, $windowStart, $windowEnd, $now, $windowEnd, $now, $now])
+    ->orderByDesc('id')
     ->get();
 
 $stats = [
@@ -103,7 +128,9 @@ $stats = [
             'currentUserProfileName',
             'currentUserRoles',
             'initials',
-            'currentUserProfileId'
+            'currentUserProfileId',
+            'activeTerm'
+            
         ));
     }
 

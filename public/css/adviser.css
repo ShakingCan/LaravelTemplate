@@ -1,0 +1,26 @@
+/* Extra styles for the adviser modules. Builds on public/css/org.css (same tokens). */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f3f4f6; color: #374151; white-space: nowrap; }
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-info { background: #eff6ff; color: #1d4ed8; }
+
+.bar-row { display: grid; grid-template-columns: 120px 1fr 44px; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 8px; }
+.bar { height: 8px; background: #eff6ff; border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: #2563eb; }
+.panel-body { padding: 16px; }
+.panel-body > p { font-size: 13px; color: #374151; margin-bottom: 6px; }
+.panel-body .btn { margin-top: 8px; }
+.row-link { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+.row-link:last-child { border-bottom: 0; }
+.id-preview { display: flex; gap: 12px; flex-wrap: wrap; }
+.id-preview img { width: 220px; max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; }
+.id-card { padding: 16px; border-bottom: 1px solid #f3f4f6; display: grid; gap: 10px; }
+.group-title { font-size: 13px; font-weight: 700; color: #6b7280; margin: 18px 0 8px; }
+.pos { font-weight: 700; }
+.nowrap { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.in { color: #166534; } .out { color: #991b1b; }
+.form-box textarea { width: 100%; }
+.reason { display: flex; gap: 6px; }
+.reason input { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 12px; min-width: 150px; }

@@ -65,7 +65,7 @@ class DocumentController extends Controller
 
         ActivityLog::record('Documents', "Uploaded \"{$document->title}\"", $document->visibility);
 
-        return back()->with('success', 'Document uploaded.');
+        return redirect()->route('documents.index')->with('success', 'Document uploaded.');
     }
 
     public function update(Request $request, Document $document)
@@ -73,7 +73,7 @@ class DocumentController extends Controller
         $document->update($request->validate($this->rules()));
         ActivityLog::record('Documents', "Updated \"{$document->title}\"", $document->visibility);
 
-        return back()->with('success', 'Document updated.');
+       return redirect()->route('documents.index')->with('success', 'Document updated.');
     }
 
     public function download(Request $request, Document $document)
@@ -103,5 +103,13 @@ class DocumentController extends Controller
         ];
     }
 
+        public function create()
+        {
+            return view('documents.create');
+        }
 
+        public function edit(Document $document)
+        {
+            return view('documents.edit', compact('document'));
+        }
 }

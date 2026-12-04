@@ -1,3 +1,8 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,12 +11,12 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Login — SITE Org</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+      *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
 
         body {
             background-color: #f4f6f9;
@@ -38,18 +43,28 @@
             color: #111827;
         }
 
-        .logo-box {
-            width: 40px;
-            height: 40px;
-            background-color: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 18px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+      .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
 
         .brand-name {
             font-size: 20px;
@@ -101,6 +116,16 @@
             border-color: #2563eb;
         }
 
+        .login-card input.input-error {
+            border-color: #dc2626;
+        }
+
+        .error-text {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: -6px;
+        }
+
         .login-card button {
             padding: 10px;
             background-color: #2563eb;
@@ -140,9 +165,15 @@
 <body>
 
     <header class="navbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+              <a href="/" class="brand">
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
         </a>
     </header>
 
@@ -151,8 +182,28 @@
             <h2>Login</h2>
             <form action="/login" method="POST">
                 @csrf
-                <input name="loginname" type="text" placeholder="name" required>
-                <input name="loginpassword" type="password" placeholder="password" required>
+                <input
+                    name="loginname"
+                    type="text"
+                    placeholder="name"
+                    value="{{ old('loginname') }}"
+                    class="{{ $errors->has('loginname') ? 'input-error' : '' }}"
+                    required
+                >
+                <input
+                    name="loginpassword"
+                    type="password"
+                    placeholder="password"
+                    class="{{ $errors->has('loginpassword') || $errors->has('loginname') ? 'input-error' : '' }}"
+                    required
+                >
+
+                @if ($errors->has('loginname'))
+                    <p class="error-text">{{ $errors->first('loginname') }}</p>
+                @elseif ($errors->has('loginpassword'))
+                    <p class="error-text">{{ $errors->first('loginpassword') }}</p>
+                @endif
+
                 <button type="submit">Login</button>
             </form>
 

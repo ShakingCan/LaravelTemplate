@@ -1,3 +1,8 @@
+@php
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,12 +15,43 @@
            Matches your existing #f4f6f9 background, #2563eb primary accent,
            and Arial font family.
            ===================================================================== */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+      /* Fix typo in [COMMENT 1] */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Add inside [COMMENT 9] after td { ... } */
+.member-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.member-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
         body {
             background-color: #f4f6f9;
@@ -53,18 +89,29 @@
             flex-shrink: 0;
         }
 
-        .logo-box {
-            width: 38px;
-            height: 38px;
-            background-color: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 16px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+       .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
+
 
         .brand-name {
             font-size: 18px;
@@ -562,9 +609,15 @@
          Brand logo linking to /index, search input, and admin account slot.
          ===================================================================== -->
     <header class="topbar">
-        <a href="/index" class="brand">
-            <div class="logo-box">&lt;/&gt;</div>
-            <span class="brand-name">SITE Org</span>
+         <a href="/dashboard" class="brand">
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+            <span class="brand-name">{{ $orgName }}</span>
         </a>
 
         <div class="topbar-search">
@@ -577,7 +630,20 @@
         <div class="admin-name">{{ $currentUserProfileName }}</div>
         <div class="admin-role">{{ $currentUserRoles }}</div>
     </div>
+   @php
+    $navAvatar = $currentUserAvatarPath ?? (auth()->user()?->memberProfile?->avatar_path ?? null);
+@endphp
+
+@if (!empty($navAvatar))
+    <img
+        src="{{ asset('storage/' . $navAvatar) }}"
+        alt="{{ $currentUserProfileName ?? 'Profile' }}"
+        class="avatar-circle"
+        style="object-fit: cover;"
+    >
+@else
     <div class="avatar-circle">{{ $initials }}</div>
+@endif 
     @if ($currentUserProfileId)
         <a href="{{ route('members.show', $currentUserProfileId) }}" class="btn">View Profile</a>
     @else
@@ -596,23 +662,28 @@
                 <div class="nav-section-label">Operations</div>
                 <ul class="nav-list">
                     <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a></li>
-                    <li><a href="#" class="nav-link">Members</a></li>
-                    <li><a href="{{ route('events.index') }}"
-   class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>
-    Events &amp; Calendar
-</a></li>
+                    <li><a href="{{ route('membermodule') }}" @class(['nav-link', 'active' => request()->routeIs('membermodule', 'members.*')])>Members</a></li>
+                    <li><a href="{{ route('events.index') }}"class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}>Events &amp; Calendar</a></li>
                    <li><a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}">Documents</a></li>
                     <li><a href="{{ route('announcements.index') }}" class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}">Announcements</a></li>
+                    <li><a href="{{ route('activity-logs.index') }}" @class(['nav-link', 'active' => request()->routeIs('activity-logs.*')])>Activity Logs</a></li>
                     <li><a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a></li>
                     <li><a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">Settings</a></li>
              
                 </ul>
             </div>
 
-            <div class="sidebar-footer">
-                <div>Active Term Slot</div>
-                <a href="/login" class="logout-link">Log Out</a>
-            </div>
+           <div class="sidebar-footer">
+        <div>Active Term: {{ $activeTerm }}</div>
+        @if (Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="logout-link">Log Out</button>
+            </form>
+        @else
+            <a href="/login" class="logout-link">Log Out</a>
+        @endif
+    </div>
         </aside>
 
         <!-- =================================================================
@@ -631,6 +702,7 @@
 
         <div class="header-right-stack">
             <div class="header-actions">
+                
                 <button type="button" class="btn" id="toggleBatchBtn">Batch Actions</button>
                 
                 <a href="{{ route('members.admin.create') }}" class="btn btn-primary">+ Add Member</a>
@@ -723,9 +795,7 @@
                 value="{{ $searchQuery }}"
             >
 
-            <button type="submit" class="filter-select">
-                Search
-            </button>
+            <button type="submit" class="btn btn-primary">Search</button>
 
             <select class="filter-select" aria-label="Filter by unit or role">
                 <option value="">Role / Unit: All</option>
@@ -816,9 +886,29 @@ document.addEventListener('DOMContentLoaded', () => {
     <tr data-role="{{ strtolower($profile->roles ?? 'member') }}">
        <td><input type="checkbox" class="member-checkbox" value="{{ $profile->id }}" aria-label="Select member"></td>
         <td>
-            <div class="member-name">{{ $profile->user->name ?? 'Unknown User' }}</div>
+    @php
+        $memberName = $profile->user->name ?? 'Unknown User';
+        $rowInitials = collect(explode(' ', trim($memberName)))
+            ->filter()
+            ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+            ->take(2)
+            ->join('') ?: 'U';
+    @endphp
+
+    <div class="member-cell">
+        <div class="member-avatar">
+            @if (!empty($profile->avatar_path))
+                <img src="{{ asset('storage/' . $profile->avatar_path) }}" alt="{{ $memberName }}">
+            @else
+                {{ $rowInitials }}
+            @endif
+        </div>
+        <div>
+            <div class="member-name">{{ $memberName }}</div>
             <div class="member-email">{{ $profile->user->email ?? 'No email' }}</div>
-        </td>
+        </div>
+    </div>
+</td>
         <td>{{ $profile->student_number ?? '—' }}</td>
         <td>{{ $profile->course_year ?? '—' }} {{ $profile->section ? '- ' . $profile->section : '' }}</td>
         <td>{{ $profile->roles ?? 'Member' }}</td>

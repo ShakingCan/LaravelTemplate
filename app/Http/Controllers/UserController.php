@@ -35,19 +35,19 @@ class UserController extends Controller
     }
 */
 
-    public function login(Request $request)
+public function login(Request $request)
 {
     $incomingFields = $request->validate([
         'loginname'     => ['required', 'string'],
         'loginpassword' => ['required', 'string', 'min:8'],
     ]);
 
-    $user = User::where('name', $incomingFields['loginname'])->first();
+    $user = User::with('memberProfile')->where('name', $incomingFields['loginname'])->first();
 
     // If admin reset their password, their typed password becomes the new one on next login
     if ($user && $user->password_reset_required) {
         $user->update([
-            'password'              => $incomingFields['loginpassword'],
+            'password'                => $incomingFields['loginpassword'],
             'password_reset_required' => false,
         ]);
 
@@ -56,7 +56,7 @@ class UserController extends Controller
 
         ActivityLog::record('Members', "Set new password upon login after admin reset ({$user->name})");
 
-        return redirect('/membermodule');
+        return $this->redirectAfterLogin($user);
     }
 
     if (auth()->attempt([
@@ -65,13 +65,25 @@ class UserController extends Controller
     ])) {
         $request->session()->regenerate();
 
-        return redirect('/membermodule');
+        return $this->redirectAfterLogin(auth()->user());
     }
 
     return back()->withErrors([
         'loginname' => 'Invalid username or password.',
     ])->onlyInput('loginname');
 }
+
+protected function redirectAfterLogin(User $user)
+{
+    $role = $user->memberProfile?->roles;
+
+    if ($role && strcasecmp(trim($role), 'Adviser') === 0) {
+        return redirect()->route('adviser.dashboard'); // or redirect('/adviser/dashboard')
+    }
+
+    return redirect('/dashboard');
+}
+
     public function register(Request $request)
     {
         $incomingFields = $request->validate([ 

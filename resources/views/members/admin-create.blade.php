@@ -1,89 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Member — SITE Org</title>
+@extends('layouts.org')
+@section('title', 'Add Member')
+
+@section('content')
     <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        .add-member-wrap {
+            max-width: 780px;
+            margin: 0 auto;
         }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: #f4f6f9;
-            color: #1e293b;
-            line-height: 1.5;
-            min-height: 100vh;
+        .add-member-header {
             display: flex;
-            flex-direction: column;
-        }
-
-        /* Top Header Bar */
-        .topbar {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 16px 32px;
-            display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 16px;
-            color: #0f172a;
-            text-decoration: none;
-        }
-
-        .brand-badge {
-            background-color: #2563eb;
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 6px;
-            letter-spacing: 0.4px;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .account-pill {
-            font-size: 13px;
-            color: #475569;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 6px 12px;
-            border-radius: 999px;
-        }
-
-        .account-pill strong {
-            color: #0f172a;
-            font-weight: 600;
-        }
-
-        /* Main Centered Container */
-        .page-wrapper {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
         }
 
         .onboarding-card {
             width: 100%;
-            max-width: 620px;
             background-color: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
@@ -91,36 +26,8 @@
             overflow: hidden;
         }
 
-        .card-header {
-            padding: 28px 32px 20px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .step-tag {
-            display: inline-block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #2563eb;
-            background-color: #eff6ff;
-            padding: 4px 10px;
-            border-radius: 999px;
-            margin-bottom: 10px;
-        }
-
-        .card-header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 6px;
-        }
-
-        .card-header p {
-            font-size: 14px;
-            color: #64748b;
-        }
-
         .error-box {
-            margin: 20px 32px 0;
+            margin: 20px 28px 0;
             padding: 12px 16px;
             background-color: #fef2f2;
             border: 1px solid #fecaca;
@@ -135,7 +42,7 @@
         }
 
         .card-body {
-            padding: 24px 32px 32px;
+            padding: 24px 28px 28px;
         }
 
         .section-title {
@@ -169,7 +76,7 @@
             grid-column: 1 / -1;
         }
 
-        label {
+        .form-group label {
             font-size: 13px;
             font-weight: 600;
             color: #334155;
@@ -181,12 +88,13 @@
             font-size: 12px;
         }
 
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        input[type="tel"],
-        select,
-        textarea {
+        .onboarding-card input[type="text"],
+        .onboarding-card input[type="email"],
+        .onboarding-card input[type="password"],
+        .onboarding-card input[type="tel"],
+        .onboarding-card input[type="date"],
+        .onboarding-card select,
+        .onboarding-card textarea {
             width: 100%;
             padding: 10px 12px;
             font-family: inherit;
@@ -198,19 +106,26 @@
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        textarea {
+        .onboarding-card input:disabled,
+        .onboarding-card select:disabled {
+            background-color: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .onboarding-card textarea {
             resize: vertical;
             min-height: 88px;
         }
 
-        input::placeholder,
-        textarea::placeholder {
+        .onboarding-card input::placeholder,
+        .onboarding-card textarea::placeholder {
             color: #94a3b8;
         }
 
-        input:focus,
-        select:focus,
-        textarea:focus {
+        .onboarding-card input:focus,
+        .onboarding-card select:focus,
+        .onboarding-card textarea:focus {
             outline: none;
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -229,6 +144,7 @@
             align-items: center;
             justify-content: flex-end;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
         .btn-secondary {
@@ -264,14 +180,8 @@
         }
 
         @media (max-width: 560px) {
-            .topbar {
-                padding: 14px 16px;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-            }
-
-            .card-header, .card-body {
+            .error-box,
+            .card-body {
                 padding-left: 20px;
                 padding-right: 20px;
             }
@@ -281,29 +191,20 @@
             }
         }
     </style>
-</head>
-<body>
 
-    <header class="topbar">
-        <a href="{{ route('membermodule') }}" class="brand">
-            <span class="brand-badge">SITE</span>
-            <span>SITE Org</span>
-        </a>
-        <div class="topbar-right">
-            <div class="account-pill">
-                Signed in as <strong>{{ $currentUserProfileName }}</strong> ({{ $currentUserRoles }})
+    <div class="add-member-wrap">
+        <div class="add-member-header">
+            <div>
+                <span class="term-pill">MEMBER ROSTER &middot; NEW ACCOUNT &amp; PROFILE</span>
+                <h1 class="page-title" id="add-member-title">Add New Member</h1>
+                <p class="page-subtitle">Create the member's login account and fill out their organization profile in one step.</p>
+            </div>
+            <div>
+                <a href="{{ route('membermodule') }}" class="btn">&larr; Back to Roster</a>
             </div>
         </div>
-    </header>
 
-    <main class="page-wrapper">
         <section class="onboarding-card" aria-labelledby="add-member-title">
-            <div class="card-header">
-                <span class="step-tag">Member Roster · New Account &amp; Profile</span>
-                <h1 id="add-member-title">Add New Member</h1>
-                <p>Create the member's login account and fill out their organization profile in one step.</p>
-            </div>
-
             @if ($errors->any())
                 <div class="error-box" role="alert">
                     <strong>Please check the following fields:</strong>
@@ -361,42 +262,64 @@
                     <div class="section-title section-spacer">2. Member Profile Details</div>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="student_number">Student ID</label>
+                            <label for="roles">Role / Position</label>
+                            <select id="roles" name="roles" required>
+                                @foreach ($rolesList ?? ['Treasurer', 'President', 'VP', 'Student', 'Adviser', 'Officer'] as $roleOption)
+                                    <option value="{{ $roleOption }}" {{ old('roles', 'Student') === $roleOption ? 'selected' : '' }}>
+                                        {{ $roleOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="studentStatusGroup">
+                            <label for="student_status">Student Status</label>
+                            <select id="student_status" name="student_status">
+                                @foreach ($studentStatuses ?? ['Regular', 'Irregular', 'Dropped', 'Alumni'] as $statusOption)
+                                    <option value="{{ $statusOption }}" {{ old('student_status', 'Regular') === $statusOption ? 'selected' : '' }}>
+                                        {{ $statusOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="field-hint">Applies to Student accounts.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="birthdate">Birthdate</label>
+                            <input
+                                type="date"
+                                id="birthdate"
+                                name="birthdate"
+                                value="{{ old('birthdate') }}"
+                                max="{{ now()->subDay()->toDateString() }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student_number">Student ID <span class="optional-tag" id="studentIdHint">(Optional)</span></label>
                             <input
                                 type="text"
                                 id="student_number"
                                 name="student_number"
                                 value="{{ old('student_number') }}"
                                 placeholder="e.g. 2023-00142"
-                                required
                             >
                         </div>
 
                         <div class="form-group">
-                            <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
-                            <input
-                                type="tel"
-                                id="contact_number"
-                                name="contact_number"
-                                value="{{ old('contact_number') }}"
-                                placeholder="e.g. 09171234567"
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="course_year">Program &amp; Year</label>
+                            <label for="course_year">Program &amp; Year Level <span class="optional-tag" id="courseYearHint">(Optional)</span></label>
                             <input
                                 type="text"
                                 id="course_year"
                                 name="course_year"
                                 value="{{ old('course_year') }}"
                                 placeholder="e.g. BSIT 3rd Year"
-                                required
                             >
                         </div>
 
                         <div class="form-group">
-                            <label for="section">Section <span class="optional-tag">(Optional)</span></label>
+                            <label for="section">Section <span class="optional-tag" id="sectionHint">(Optional)</span></label>
                             <input
                                 type="text"
                                 id="section"
@@ -407,16 +330,14 @@
                         </div>
 
                         <div class="form-group full-width">
-                            <label for="roles">Position / Role</label>
-                            <select id="roles" name="roles">
-                                <option value="Member" {{ old('roles', 'Member') === 'Member' ? 'selected' : '' }}>Member</option>
-                                <option value="Officer" {{ old('roles') === 'Officer' ? 'selected' : '' }}>Officer</option>
-                                <option value="Committee Head" {{ old('roles') === 'Committee Head' ? 'selected' : '' }}>Committee Head</option>
-                                <option value="Secretary" {{ old('roles') === 'Secretary' ? 'selected' : '' }}>Secretary</option>
-                                <option value="Treasurer" {{ old('roles') === 'Treasurer' ? 'selected' : '' }}>Treasurer</option>
-                                <option value="Admin" {{ old('roles') === 'Admin' ? 'selected' : '' }}>Admin</option>
-                            </select>
-                            <span class="field-hint">Defaults to Member if no officer or committee role is selected.</span>
+                            <label for="contact_number">Contact Number <span class="optional-tag">(Optional)</span></label>
+                            <input
+                                type="tel"
+                                id="contact_number"
+                                name="contact_number"
+                                value="{{ old('contact_number') }}"
+                                placeholder="e.g. 09171234567"
+                            >
                         </div>
 
                         <div class="form-group full-width">
@@ -440,7 +361,35 @@
                 </form>
             </div>
         </section>
-    </main>
+    </div>
 
-</body>
-</html>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const roleSelect = document.getElementById('roles');
+            const statusSelect = document.getElementById('student_status');
+            const studentIdInput = document.getElementById('student_number');
+            const courseYearInput = document.getElementById('course_year');
+            const studentIdHint = document.getElementById('studentIdHint');
+            const courseYearHint = document.getElementById('courseYearHint');
+            const sectionHint = document.getElementById('sectionHint');
+
+            function syncRoleFields() {
+                const isStudent = roleSelect.value === 'Student';
+
+                statusSelect.disabled = !isStudent;
+                statusSelect.required = isStudent;
+
+                studentIdInput.required = isStudent;
+                courseYearInput.required = isStudent;
+
+                const tagText = isStudent ? '(Required for Students)' : '(Optional)';
+                if (studentIdHint) studentIdHint.textContent = tagText;
+                if (courseYearHint) courseYearHint.textContent = tagText;
+                if (sectionHint) sectionHint.textContent = tagText;
+            }
+
+            syncRoleFields();
+            roleSelect.addEventListener('change', syncRoleFields);
+        });
+    </script>
+@endsection

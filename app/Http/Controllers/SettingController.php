@@ -22,10 +22,14 @@ class SettingController extends Controller
     public function updateOrganization(Request $request)
     {
         Setting::putMany('org', $request->validate([
-            'org_name' => ['required', 'string', 'max:80'],
-            'active_term' => ['required', 'string', 'max:80'],
-            'contact_email' => ['nullable', 'email', 'max:120'],
+            'org_name'         => ['required', 'string', 'max:120'],
+            'active_term'      => ['required', 'string', 'max:120'],
+            'contact_email'    => ['nullable', 'email', 'max:150'],
+            'hero_title'       => ['required', 'string', 'max:200'],
+            'hero_paragraph_1' => ['required', 'string', 'max:1000'],
+            'hero_paragraph_2' => ['required', 'string', 'max:1000'],
         ]));
+
         ActivityLog::record('Settings', 'Updated organization settings');
 
         return back()->with('success', 'Organization settings saved.');
@@ -43,17 +47,15 @@ class SettingController extends Controller
     public function updatePassword(Request $request)
     {
         $data = $request->validate([
-    'org_name'         => ['required', 'string', 'max:120'],
-    'active_term'      => ['required', 'string', 'max:120'],
-    'contact_email'    => ['nullable', 'email', 'max:150'],
-    'accent_color'     => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-    'hero_title'       => ['required', 'string', 'max:200'],
-    'hero_paragraph_1' => ['required', 'string', 'max:1000'],
-    'hero_paragraph_2' => ['required', 'string', 'max:1000'],
-    'theme_mode'       => ['required', 'in:light,dark'],
-]);
+            'current_password' => ['required', 'current_password'],
+            'password'         => ['required', 'confirmed', Password::min(8)],
+        ]);
 
-        $request->user()->forceFill(['password' => Hash::make($data['password'])])->save();
+        $request->user()->forceFill([
+            'password' => Hash::make($data['password']),
+        ])->save();
+
+        ActivityLog::record('Settings', 'Updated account password');
 
         return back()->with('success', 'Password changed.');
     }
