@@ -36,7 +36,10 @@
         <input type="text" name="search" placeholder="Search documents..." aria-label="Search documents">
     </form>
 
+
+    
     <div class="topbar-right">
+        
         <div class="admin-meta">
             <div class="admin-name">{{ $currentUserProfileName }}</div>
             <div class="admin-role">{{ $currentUserRoles }}</div>
@@ -61,6 +64,8 @@
             <a href="{{ route('profile.create') }}" class="btn">Complete Profile</a>
         @endif
     </div>
+
+
 </header>
 
 <div class="app-shell">

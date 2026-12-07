@@ -45,6 +45,7 @@
             position: sticky;
             top: 0;
             z-index: 20;
+            background: linear-gradient(180deg, #ffffff 0%, #ffffff 60%, #eff6ff 100%);
         }
 
         .brand {
@@ -152,7 +153,7 @@
             min-height: calc(100vh - 64px);
         }
 
-        .sidebar {
+    /*    .sidebar {
             width: 230px;
             background-color: #ffffff;
             border-right: 1px solid #e5e7eb;
@@ -203,6 +204,13 @@
             color: #2563eb;
             font-weight: 700;
         }
+            */
+                .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+.nav-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #9ca3af; padding: 0 10px; margin-bottom: 8px; }
+.nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+.nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-decoration: none; font-size: 14px; font-weight: 500; color: #4b5563; }
+.nav-link:hover { background: #f4f6f9; color: #111827; }
+.nav-link.active { background: #eff6ff; color: #2563eb; font-weight: 700; }
 
         .sidebar-footer {
             border-top: 1px solid #e5e7eb;
@@ -229,6 +237,7 @@
             padding: 28px 32px;
             max-width: 100%;
             overflow-x: auto;
+            background: linear-gradient(180deg, #eff6ff 0%, #e0edff 52%, #dbeafe 100%);
         }
 
         .page-header {
