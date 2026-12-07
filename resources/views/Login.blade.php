@@ -179,13 +179,13 @@
 
     <main class="main-container">
         <div class="login-card">
-            <h2>Login</h2>
+            <h2>Log in</h2>
             <form action="/login" method="POST">
                 @csrf
                 <input
                     name="loginname"
                     type="text"
-                    placeholder="name"
+                    placeholder="Username"
                     value="{{ old('loginname') }}"
                     class="{{ $errors->has('loginname') ? 'input-error' : '' }}"
                     required
@@ -193,7 +193,7 @@
                 <input
                     name="loginpassword"
                     type="password"
-                    placeholder="password"
+                    placeholder="Password"
                     class="{{ $errors->has('loginpassword') || $errors->has('loginname') ? 'input-error' : '' }}"
                     required
                 >
@@ -204,7 +204,7 @@
                     <p class="error-text">{{ $errors->first('loginpassword') }}</p>
                 @endif
 
-                <button type="submit">Login</button>
+                <button type="submit">Log in</button>
             </form>
 
             <!-- sign up trigger -->
