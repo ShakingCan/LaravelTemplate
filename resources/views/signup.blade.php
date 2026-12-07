@@ -183,7 +183,7 @@
 
     <main class="main-container">
         <div class="register-card">
-            <h2>Register</h2>
+            <h2>Sign Up</h2>
             <form action="/register" method="POST" novalidate>
                 @csrf
 
@@ -191,7 +191,7 @@
                     <input
                         name="name"
                         type="text"
-                        placeholder="name"
+                        placeholder="Username"
                         value="{{ old('name') }}"
                         class="{{ $errors->has('name') ? 'input-error' : '' }}"
                         required
@@ -205,7 +205,7 @@
                     <input
                         name="email"
                         type="email"
-                        placeholder="email"
+                        placeholder="Email"
                         value="{{ old('email') }}"
                         class="{{ $errors->has('email') ? 'input-error' : '' }}"
                         required
@@ -219,7 +219,7 @@
                     <input
                         name="password"
                         type="password"
-                        placeholder="password"
+                        placeholder="Password"
                         class="{{ $errors->has('password') ? 'input-error' : '' }}"
                         required
                     >
@@ -228,11 +228,11 @@
                     @enderror
                 </div>
 
-                <button type="submit">Register</button>
+                <button type="submit">Sign Up</button>
             </form>
 
             <div class="login-trigger">
-                Already have an account? <a href="/login">Login</a>
+                Already have an account? <a href="/login">Log in</a>
             </div>
         </div>
     </main>
