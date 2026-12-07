@@ -732,11 +732,9 @@
                     </select>
 
                     <select name="target_role" id="batchRoleSelect" class="filter-select" style="display:none;">
-                        <option value="Member">Member</option>
-                        <option value="Officer">Officer</option>
+                        <option value="Student">Student</option>
+                        <option value="Adviser">Adviser</option>
                         <option value="Secretary">Secretary</option>
-                        <option value="Treasurer">Treasurer</option>
-                        <option value="Committee Head">Committee Head</option>
                     </select>
 
                     <button type="submit" id="batchSubmitBtn" class="btn btn-primary">Apply</button>

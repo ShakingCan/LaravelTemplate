@@ -1,14 +1,31 @@
 @php
     $orgName = $org['org_name'] ?? 'BITS OrgS';
-    $logoUrl = asset('images/BITSlogo.png') ?? null; // e.g. asset('images/logo.png') or $org['logo_path']
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
     $accent = $org['accent_color'] ?? '#2563eb';
-    $defaultTheme = ($org['theme_mode'] ?? 'light') === 'dark' ? 'dark' : 'light';
     $heroTitle = $org['hero_title'] ?? 'Society of Information Technology Enthusiasts';
     $heroP1 = $org['hero_paragraph_1'] ?? 'Welcome to the official student portal of our college IT organization. We bring together student developers, network administrators, UI/UX designers, and tech builders to collaborate on hackathons, coding workshops, and campus system projects.';
     $heroP2 = $org['hero_paragraph_2'] ?? 'Log in or register an account to view upcoming tech talks, access meeting minutes, track organization events, and stay updated with announcements from your student officers.';
+
+    $featureCards = [
+        [
+            'title' => "Hackathons &<br>Workshops",
+            'image' => asset('images/card1colored.png'), 
+            'alt'   => 'Hackathons & Workshops',
+        ],
+        [
+            'title' => "Campus System<br>Projects",
+            'image' => asset('images/card2colored.png'),
+            'alt'   => 'Campus System Projects',
+        ],
+        [
+            'title' => "Tech Talks &<br>Updates",
+            'image' => asset('images/card3colored.png'),
+            'alt'   => 'Tech Talks & Updates',
+        ],
+    ];
 @endphp
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ $defaultTheme }}">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,23 +33,12 @@
     <style>
         :root {
             --accent: {{ $accent }};
-            --bg-page: #f4f6f9;
-            --bg-surface: #ffffff;
+            --bg-surface: rgba(255, 255, 255, 0.92);
             --bg-hover: #eff6ff;
-            --border-color: #e5e7eb;
-            --text-main: #111827;
-            --text-body: #1f2937;
-            --text-muted: #4b5563;
-        }
-
-        html[data-theme="dark"] {
-            --bg-page: #0f172a;
-            --bg-surface: #1e293b;
-            --bg-hover: rgba(255, 255, 255, 0.08);
-            --border-color: #334155;
-            --text-main: #f8fafc;
-            --text-body: #e2e8f0;
-            --text-muted: #94a3b8;
+            --border-color: #dbeafe;
+            --text-main: #0f172a;
+            --text-body: #1e293b;
+            --text-muted: #475569;
         }
 
         *, *::before, *::after {
@@ -43,9 +49,9 @@
         }
 
         body {
-            background-color: var(--bg-page);
+            background: linear-gradient(180deg, #eff6ff 0%, #e0edff 52%, #dbeafe 100%);
             color: var(--text-body);
-            transition: background-color 0.2s ease, color 0.2s ease;
+            min-height: 100vh;
         }
 
         .navbar {
@@ -53,8 +59,11 @@
             justify-content: space-between;
             align-items: center;
             padding: 16px 40px;
-            background-color: var(--bg-surface);
-            border-bottom: 1px solid var(--border-color);
+           background: linear-gradient(180deg, #ffffff 0%, #f0f5ff 50%, #eff6ff 100%);
+           /*background-color: linear-gradient(180deg, #eff6ff 0%, #e0edff 52%, #dbeafe 100%);*/
+           /* the line between header and body|| border-bottom: 1px solid var(--border-color);*/
+            backdrop-filter: blur(8px);
+              border-bottom: none;
         }
 
         .brand {
@@ -107,16 +116,10 @@
             font-weight: 600;
             cursor: pointer;
             font-family: inherit;
-        }
-
-        .btn-theme {
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            background-color: transparent;
-        }
-
-        .btn-theme:hover {
-            background-color: var(--bg-hover);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, transform 0.15s ease, filter 0.15s ease;
         }
 
         .btn-login {
@@ -129,34 +132,111 @@
             background-color: var(--bg-hover);
         }
 
-        .btn-signup {
+        .btn-signup,
+        .btn-cta {
             color: #ffffff;
             background-color: var(--accent);
             border: 1px solid var(--accent);
         }
 
-        .btn-signup:hover {
+        .btn-signup:hover,
+        .btn-cta:hover {
             filter: brightness(0.92);
         }
 
+        .btn-cta {
+            padding: 10px 22px;
+            border-radius: 8px;
+            margin-top: 4px;
+        }
+
+        .landing-container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 24px 24px 44px;
+        }
+
         .hero {
-            max-width: 820px;
-            margin: 80px auto;
-            padding: 0 24px;
+            max-width: 800px;
+            margin: 0 auto 24px;
+            padding: 8px 16px;
             text-align: center;
         }
 
         .hero h1 {
-            font-size: 36px;
-            margin-bottom: 16px;
+            font-size: 35px;
+            line-height: 1.2;
+            margin-bottom: 12px;
             color: var(--text-main);
         }
 
         .hero p {
-            font-size: 16px;
-            line-height: 1.6;
+            font-size: 15px;
+            line-height: 1.55;
             color: var(--text-muted);
-            margin-bottom: 20px;
+            margin-bottom: 10px;
+        }
+
+        .feature-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, #e7f0ff 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 24px 18px;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 12px;
+            min-height: 175px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .feature-card:hover {
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.16);
+            border-color: var(--accent);
+        }
+
+        .feature-card-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .feature-card:hover .feature-card-img {
+            transform: scale(1.06);
+        }
+
+        .feature-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #184887;
+        }
+
+        @media (max-width: 820px) {
+            .feature-cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .navbar {
+                padding: 14px 20px;
+            }
         }
     </style>
 </head>
@@ -180,42 +260,23 @@
         </div>
     </header>
 
-    <main class="hero">
-        <h1>{{ $heroTitle }}</h1>
-        <p>{{ $heroP1 }}</p>
-        <p>{{ $heroP2 }}</p>
+    <main class="landing-container">
+        <section class="hero">
+            <h1>{{ $heroTitle }}</h1>
+            <p>{{ $heroP1 }}</p>
+            <p>{{ $heroP2 }}</p>
+            <a href="/signup" class="btn btn-cta">Get Started</a>
+        </section>
+
+        <section class="feature-cards-grid" aria-label="Organization highlights">
+            @foreach ($featureCards as $card)
+                <article class="feature-card">
+                    <img src="{{ $card['image'] }}" alt="{{ $card['alt'] }}" class="feature-card-img">
+                    <h2 class="feature-card-title">{!! $card['title'] !!}</h2>
+                </article>
+            @endforeach
+        </section>
     </main>
-
-    <script>
-        (function () {
-            const root = document.documentElement;
-            const btn = document.getElementById('themeToggleBtn');
-            const storageKey = 'site_org_theme';
-
-            const saved = localStorage.getItem(storageKey);
-            if (saved === 'dark' || saved === 'light') {
-                root.setAttribute('data-theme', saved);
-            }
-
-            function syncButtonLabel() {
-                const isDark = root.getAttribute('data-theme') === 'dark';
-                if (btn) {
-                    btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-                }
-            }
-
-            syncButtonLabel();
-
-            if (btn) {
-                btn.addEventListener('click', function () {
-                    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-                    root.setAttribute('data-theme', next);
-                    localStorage.setItem(storageKey, next);
-                    syncButtonLabel();
-                });
-            }
-        })();
-    </script>
 
 </body>
 </html>

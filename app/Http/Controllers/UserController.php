@@ -78,7 +78,10 @@ protected function redirectAfterLogin(User $user)
     $role = $user->memberProfile?->roles;
 
     if ($role && strcasecmp(trim($role), 'Adviser') === 0) {
-        return redirect()->route('adviser.dashboard'); // or redirect('/adviser/dashboard')
+        return redirect()->route('adviser.dashboard');
+    }
+    if ($role && strcasecmp(trim($role), 'Student') === 0) {
+        return redirect()->route('student.dashboard');
     }
 
     return redirect('/dashboard');
@@ -104,7 +107,10 @@ protected function redirectAfterLogin(User $user)
         auth()->logout();
         return redirect('/');
     }
-    
+public function studentDashboard()
+{
+    return view('student.student-dashboard');
+}
 public function Nsignup()
 {
     return view('signup');

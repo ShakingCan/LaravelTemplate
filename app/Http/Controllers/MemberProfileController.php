@@ -68,7 +68,7 @@ public function store(Request $request)
 
     ActivityLog::record('Members', "Completed member profile ({$validated['student_number']})");
 
-    return redirect('/membermodule')->with('status', 'Member profile completed.');
+    return redirect()->route('student.dashboard')->with('status', 'Member profile completed.');
 }
     public function show($id)
     {
