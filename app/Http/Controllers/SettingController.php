@@ -59,4 +59,6 @@ class SettingController extends Controller
 
         return back()->with('success', 'Password changed.');
     }
+    
+   
 }

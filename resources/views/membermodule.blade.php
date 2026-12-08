@@ -1,4 +1,5 @@
 @php
+$org = \App\Models\Setting::forScope('org');
     $orgName = $org['org_name'] ?? 'BITS OrgS';
     $logoUrl = asset('images/BITSlogo.png') ?? null;
 @endphp

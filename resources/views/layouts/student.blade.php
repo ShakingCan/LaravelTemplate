@@ -1,4 +1,5 @@
 @php
+    $org = \App\Models\Setting::forScope('org');
     $user = auth()->user();
     $profile = $user?->memberProfile;
 
@@ -103,7 +104,7 @@
         @endif
 
         @if ($studentProfileId && Route::has('members.show'))
-            <a href="{{ route('members.show', $studentProfileId) }}" class="btn">View Profile</a>
+            <a href="{{ route('student.student-member-profile', $studentProfileId) }}" class="btn">View Profile</a>
         @elseif (Route::has('profile.create'))
             <a href="{{ route('profile.create') }}" class="btn">Complete Profile</a>
         @endif

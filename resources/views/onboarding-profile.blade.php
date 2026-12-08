@@ -1,3 +1,8 @@
+@php
+$org = \App\Models\Setting::forScope('org');
+    $orgName = $org['org_name'] ?? 'BITS OrgS';
+    $logoUrl = asset('images/BITSlogo.png') ?? null;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,6 +43,11 @@
             font-weight: 700;
             font-size: 16px;
             color: #0f172a;
+        }
+          .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
         }
 
         .brand-badge {
@@ -243,19 +253,49 @@
                 grid-template-columns: 1fr;
             }
         }
+             .logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+            .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  
+    display: block;
+}
     </style>
 </head>
 <body>
 
-    <header class="topbar">
+   <header class="topbar">
         <div class="brand">
-            <span class="brand-badge">SITE</span>
-            <span>SITE Org</span>
+            <div class="logo-box" aria-hidden="true">
+                @if (!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" alt="{{ $orgName }} logo">
+                @else
+                    &lt;/&gt;
+                @endif
+            </div>
+           <span class="brand-name">{{ $orgName }}</span>
         </div>
         <div class="account-pill">
             Signed in as <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->email }})
-        </div>
+    </div>
     </header>
+
+    
 
     <main class="page-wrapper">
         <section class="onboarding-card" aria-labelledby="onboarding-title">
@@ -366,7 +406,7 @@
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn-primary">Save &amp; Continue to Roster</button>
+                        <button type="submit" class="btn-primary">Save &amp; Continue</button>
                     </div>
                 </form>
             </div>
