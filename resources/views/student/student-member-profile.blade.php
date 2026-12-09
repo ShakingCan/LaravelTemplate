@@ -321,7 +321,7 @@
                 <p class="page-subtitle">Academic details, organization role, and member information.</p>
             </div>
             <div>
-                <a href="{{ $directoryUrl }}" class="btn">&larr; Back to Directory</a>
+                <a href="{{ route('student.dashboard') }}" class="btn">&larr; Back</a>
             </div>
         </div>
 

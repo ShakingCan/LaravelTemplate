@@ -137,6 +137,7 @@
                 <th>Schedule</th>
                 <th>Location / Venue</th>
                 <th>Status</th>
+                <th>Slots</th>
                 <th style="text-align: right;">Action</th>
             </tr>
         </thead>
@@ -150,6 +151,7 @@
                     <td>{{ $event->event_date ?? $event->start_date ?? $event->created_at?->format('M d, Y') }}</td>
                     <td>{{ $event->location ?? $event->venue ?? 'TBA' }}</td>
                     <td>{{ $event->status ?? 'Upcoming' }}</td>
+                    <td>{{ $event->registered_count ?? 0 }}/{{ $event->capacity }}</td>
                     <td style="text-align: right;">
                         @if (Route::has('student.events.toggle-join'))
                             <form action="{{ route('student.events.toggle-join', $event) }}" method="POST" style="display: inline;">

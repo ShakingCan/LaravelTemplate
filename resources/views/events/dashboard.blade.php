@@ -206,7 +206,7 @@ $org = \App\Models\Setting::forScope('org');
             font-weight: 700;
         }
             */
-                .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+                .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;position: sticky; top: 64px; height: calc(100vh - 64px); }
 .nav-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #9ca3af; padding: 0 10px; margin-bottom: 8px; }
 .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
 .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-decoration: none; font-size: 14px; font-weight: 500; color: #4b5563; }
@@ -227,7 +227,7 @@ $org = \App\Models\Setting::forScope('org');
             color: #dc2626;
             text-decoration: none;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 14px;
         }
 
         /* =====================================================================
@@ -649,13 +649,20 @@ $org = \App\Models\Setting::forScope('org');
             </svg>
                 <span>Members</span></a></li>
 
-                    <li><a href="{{ route('events.index') }}"class="nav-link" {{ request()->routeIs('events.*') ? 'active' : '' }}> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-                    <span>Events &amp; Calendar</span></a></li>
+                  <li>
+    <a
+        href="{{ route('events.index') }}"
+        @class(['nav-link', 'active' => request()->routeIs('events.*') || request()->is('events', 'events/*')])
+    >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Events &amp; Calendar</span>
+    </a>
+</li>
 
                    <li><a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>

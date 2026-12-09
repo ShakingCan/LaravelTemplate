@@ -248,7 +248,7 @@ $org = \App\Models\Setting::forScope('org');
 */
 
 
-        .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+        .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding-top: 20px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;position: sticky; top: 64px; height: calc(100vh - 64px); }
 .nav-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #9ca3af; padding: 0 10px; margin-bottom: 8px; }
 .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
 .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; text-decoration: none; font-size: 14px; font-weight: 500; color: #4b5563; }
@@ -269,7 +269,7 @@ $org = \App\Models\Setting::forScope('org');
             color: #dc2626;
             text-decoration: none;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 14px;
         }
 
         /* =====================================================================
@@ -641,7 +641,7 @@ $org = \App\Models\Setting::forScope('org');
         </div>
 
         <div class="topbar-right">
-            
+            <!-- <a href = "{{ route('members.show', $currentUserProfileId) }}" style = "display: none;"></a> -->
     <div class="admin-meta">
         <div class="admin-name">{{ $currentUserProfileName }}</div>
         <div class="admin-role">{{ $currentUserRoles }}</div>
