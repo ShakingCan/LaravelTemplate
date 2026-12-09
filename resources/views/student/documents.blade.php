@@ -16,7 +16,7 @@
         <div>
             <span class="term-pill">STUDENT REPOSITORY</span>
             <h1 class="page-title">Documents</h1>
-            <p class="page-subtitle">Browse and download official minutes, resolutions, forms, and organization files.</p>
+            <p class="page-subtitle">Browse, view, and download official organization policies, and updated bylaws.</p>
         </div>
     </div>
 

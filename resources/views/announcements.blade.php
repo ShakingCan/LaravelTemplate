@@ -174,7 +174,7 @@
         <div>
             <span class="term-pill">BULLETIN BOARD</span>
             <h1 class="page-title">Announcements</h1>
-            <p class="page-subtitle">News and notices for the organization.</p>
+            <p class="page-subtitle">Browse, create, and manage organization announcements.</p>
         </div>
 
         @can('manage-org')

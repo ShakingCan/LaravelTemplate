@@ -8,9 +8,9 @@
 
     $featureCards = [
         [
-            'title' => "Hackathons &<br>Workshops",
+            'title' => "Seminars &<br>Colloqiums",
             'image' => asset('images/card1colored.png'), 
-            'alt'   => 'Hackathons & Workshops',
+            'alt'   => 'Seminars & Colloqiums',
         ],
         [
             'title' => "Campus System<br>Projects",

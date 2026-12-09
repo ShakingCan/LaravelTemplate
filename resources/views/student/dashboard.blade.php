@@ -49,7 +49,7 @@
             <span class="term-pill">STUDENT PORTAL</span>
             <h1 class="page-title">Welcome, {{ $user->name ?? 'Student' }}</h1>
             <p class="page-subtitle">
-                {{ $programLabel !== '' ? $programLabel . ' · ' : '' }}Stay updated on organization announcements, shared files, and upcoming events.
+                Stay updated on organization announcements, shared files, and upcoming events.
             </p>
         </div>
 

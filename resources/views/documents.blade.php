@@ -6,7 +6,7 @@
         <div>
             <span class="term-pill">FILE REPOSITORY</span>
             <h1 class="page-title">Documents</h1>
-            <p class="page-subtitle">Minutes, resolutions, forms and other organization files.</p>
+            <p class="page-subtitle">Browse, upload, and download official organization policies, bylaws, and organization files.</p>
         </div>
 
         @can('manage-org')

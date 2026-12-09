@@ -727,7 +727,7 @@ $org = \App\Models\Setting::forScope('org');
                 <div>
                     <span class="term-pill">ORGANIZATION SCHEDULE</span>
                     <h1 class="page-title">Activities &amp; Events Management</h1>
-                    <p class="page-subtitle">Orchestrate workshops, hackathons, general assemblies, and organization events.</p>
+                    <p class="page-subtitle">Schedule activities, meetings , gatherings, and organization events.</p>
                 </div>
 
                 <div class="header-actions">

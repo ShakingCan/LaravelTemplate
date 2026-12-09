@@ -392,7 +392,7 @@
         <div>
             <span class="term-pill">STUDENT CALENDAR</span>
             <h1 class="page-title">Events &amp; Activities</h1>
-            <p class="page-subtitle">Browse upcoming workshops, assemblies, competitions, and organization schedules.</p>
+            <p class="page-subtitle">Browse upcoming events, assemblies, and organization activity schedules.</p>
         </div>
 
         <div class="header-actions">
