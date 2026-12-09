@@ -30,7 +30,7 @@
         <section class="table-card">
             <div class="card-head">
                 <h2 class="card-title">Latest Announcements</h2>
-                <a class="btn btn-sm" href="{{ route('announcements.index') }}">View All</a>
+                <a class="card-link" href="{{ route('announcements.index') }}">View All</a>
             </div>
             <table><tbody>
                 @forelse ($announcements as $a)
@@ -47,7 +47,7 @@
         <section class="table-card">
             <div class="card-head">
                 <h2 class="card-title">Recent Documents</h2>
-                <a class="btn btn-sm" href="{{ route('documents.index') }}">View All</a>
+                <a class="card-link" href="{{ route('documents.index') }}">View All</a>
             </div>
             <table><tbody>
                 @forelse ($documents as $d)
@@ -66,7 +66,7 @@
         <div class="card-head">
             <h2 class="card-title">Recent Activity</h2>
             @if (Route::has('activity-logs.index'))
-                <a class="btn btn-sm" href="{{ route('activity-logs.index') }}">View Archive</a>
+                <a class="card-link" href="{{ route('activity-logs.index') }}">View Archive</a>
             @endif
         </div>
         <table>

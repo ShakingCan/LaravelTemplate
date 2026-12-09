@@ -14,7 +14,14 @@ use Illuminate\Support\Facades\Schema;
 class StudentUserController extends Controller
 {
     public function dashboard()
-    {
+    {   
+        $user = auth()->user();
+        $joinedEventIds = $user
+         ? $request->session()->get('student_joined_events_' . $user->id, [])
+            : [];
+
+        $eventsJoined = count($joinedEventIds);
+
         $announcements = class_exists(Announcement::class)
             ? Announcement::latest()->take(5)->get()
             : collect();
@@ -34,13 +41,19 @@ class StudentUserController extends Controller
         $totalDocuments = class_exists(Document::class)
             ? Document::count()
             : 0;
+        $upcomingEventsCount = class_exists(Event::class)
+            ? Event::count()
+            : 0;
 
         $data = array_merge($this->baseStudentData(), compact(
             'announcements',
             'documents',
             'upcomingEvents',
             'liveAnnouncements',
-            'totalDocuments'
+            'totalDocuments',
+            'upcomingEventsCount',
+            'eventsJoined',
+            
         ));
 
         return view('student.dashboard', $data);

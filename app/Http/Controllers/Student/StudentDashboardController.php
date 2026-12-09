@@ -36,6 +36,12 @@ class StudentDashboardController extends Controller
             ? Document::count()
             : 0;
 
+        $joinedEventIds = $user
+            ? session()->get('student_joined_events_' . $user->id, [])
+            : [];
+
+        $eventsJoined = is_array($joinedEventIds) ? count($joinedEventIds) : 0;
+
         $org = class_exists(Setting::class) && Schema::hasTable('settings')
             ? Setting::forScope('org')
             : [];
@@ -67,7 +73,9 @@ class StudentDashboardController extends Controller
             'currentUserProfileName',
             'currentUserRoles',
             'currentUserProfileId',
-            'currentUserAvatarPath'
+            'currentUserAvatarPath',
+            'eventsJoined',
+            'joinedEventIds'
         ));
     }
 }

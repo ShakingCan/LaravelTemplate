@@ -226,3 +226,27 @@ nav[role="navigation"] span[aria-disabled="true"] > span {
             object-fit: cover;
             display: block;
         }
+        .nav-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+.card-link,
+.btn.btn-link {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: #2563eb;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.card-link:hover,
+.btn.btn-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+    background: transparent;
+}

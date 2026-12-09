@@ -67,7 +67,36 @@
     border-color: #2563eb;
     color: #ffffff;
 }
+.card-link,
+.btn.btn-link {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: #2563eb;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
 
+.card-link:hover,
+.btn.btn-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+    background: transparent;
+}
+.btn-danger {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
     </style>
 </head>
 <body>
@@ -163,10 +192,10 @@
         <a href="{{ route('student.announcements') }}" class="nav-link {{ request()->routeIs('student.announcements*') ? 'active' : '' }}">
             <!-- Announcements (Megaphone) -->
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"></path>
-                <path d="M16 9a4 4 0 0 1 0 6"></path>
-                <path d="M19 6.5a7.5 7.5 0 0 1 0 11"></path>
-            </svg>
+    <path d="M3 11v2a1 1 0 0 0 1 1h2l11 4V6L6 10H4a1 1 0 0 0-1 1z"></path>
+    <path d="M8 14.5l1 4.5h2.5l-1-4.5"></path>
+    <path d="M16 6c1.4 0 2.5 2.7 2.5 6s-1.1 6-2.5 6"></path>
+</svg>
             <span>Announcements</span>
         </a>
     </li>

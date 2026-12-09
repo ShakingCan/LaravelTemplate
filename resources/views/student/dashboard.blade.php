@@ -10,7 +10,39 @@
         $announcements = $announcements ?? collect();
         $documents = $documents ?? collect();
         $upcomingEvents = $upcomingEvents ?? collect();
+        $joinedEventIds = $joinedEventIds ?? [];
     @endphp
+@push('styles')
+    <style>
+.join-toggle-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.join-toggle-btn.is-join {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.join-toggle-btn.is-join:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.join-toggle-btn.is-cancel {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.join-toggle-btn.is-cancel:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+        </style>
 
     <div class="page-header">
         <div>
@@ -25,8 +57,8 @@
     </div>
 
     @include('partials.stats', ['stats' => [
-        'Events joined' => $profile?->student_number ?? 'Not Set',
-        'Upcoming events' => $profile?->student_status ?? 'Active',
+        'Events joined' => $eventsJoined ?? 'Not Set',
+        'Upcoming events' => $upcomingEvents->count() ?? 'Active',
         'Live Announcements' => $liveAnnouncements ?? $announcements->count(),
         'Shared Documents' => $totalDocuments ?? $documents->count(),
     ]])
@@ -36,7 +68,7 @@
             <div class="card-head">
                 <h2 class="card-title">Latest Announcements</h2>
                 @if (Route::has('student.announcements'))
-                    <a class="btn btn-sm" href="{{ route('student.announcements') }}">View All</a>
+                    <a class="card-link" href="{{ route('student.announcements') }}">View All</a>
                 @endif
             </div>
             <table>
@@ -64,7 +96,7 @@
             <div class="card-head">
                 <h2 class="card-title">Recent Documents</h2>
                 @if (Route::has('student.documents'))
-                    <a class="btn btn-sm" href="{{ route('student.documents') }}">View All</a>
+                    <a class="card-link" href="{{ route('student.documents') }}">View All</a>
                 @endif
             </div>
             <table>
@@ -92,35 +124,51 @@
     </div>
 
     <section class="table-card">
-        <div class="card-head">
-            <h2 class="card-title">Upcoming Events</h2>
-            @if (Route::has('student.events'))
-                <a class="btn btn-sm" href="{{ route('student.events') }}">View All</a>
-            @endif
-        </div>
-        <table>
-            <thead>
+    <div class="card-head">
+        <h2 class="card-title">Upcoming Events</h2>
+        @if (Route::has('student.events'))
+            <a class="card-link" href="{{ route('student.events') }}">View All</a>
+        @endif
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Schedule</th>
+                <th>Location / Venue</th>
+                <th>Status</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($upcomingEvents as $event)
+                @php
+                    $isJoined = in_array($event->id, $joinedEventIds, true);
+                @endphp
                 <tr>
-                    <th>Event</th>
-                    <th>Schedule</th>
-                    <th>Location / Venue</th>
-                    <th>Status</th>
+                    <td><strong>{{ $event->title }}</strong></td>
+                    <td>{{ $event->event_date ?? $event->start_date ?? $event->created_at?->format('M d, Y') }}</td>
+                    <td>{{ $event->location ?? $event->venue ?? 'TBA' }}</td>
+                    <td>{{ $event->status ?? 'Upcoming' }}</td>
+                    <td style="text-align: right;">
+                        @if (Route::has('student.events.toggle-join'))
+                            <form action="{{ route('student.events.toggle-join', $event) }}" method="POST" style="display: inline;">
+                                @csrf
+                                @if ($isJoined)
+                                    <button type="submit" class="join-toggle-btn is-cancel">Cancel</button>
+                                @else
+                                    <button type="submit" class="join-toggle-btn is-join">Join</button>
+                                @endif
+                            </form>
+                        @endif
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse ($upcomingEvents as $event)
-                    <tr>
-                        <td><strong>{{ $event->title }}</strong></td>
-                        <td>{{ $event->event_date ?? $event->start_date ?? $event->created_at?->format('M d, Y') }}</td>
-                        <td>{{ $event->location ?? $event->venue ?? 'TBA' }}</td>
-                        <td>{{ $event->status ?? 'Upcoming' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="empty-state">No upcoming events scheduled yet.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </section>
+            @empty
+                <tr>
+                    <td colspan="5" class="empty-state">No upcoming events scheduled yet.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</section>
 @endsection
