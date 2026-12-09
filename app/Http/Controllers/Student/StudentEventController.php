@@ -141,4 +141,28 @@ class StudentEventController extends Controller
             'currentUserAvatarPath'
         ));
     }
+    public function toggleJoin(Request $request, Event $event)
+    {
+    $sessionKey = 'student_joined_events_' . auth()->id();
+    $joinedIds = $request->session()->get($sessionKey, []);
+    $isJoined = in_array($event->id, $joinedIds, true);
+
+    if ($isJoined) {
+        $event->decrement('registered_count');
+        $joinedIds = array_values(array_diff($joinedIds, [$event->id]));
+        $request->session()->put($sessionKey, $joinedIds);
+        $message = 'Cancelled your registration for ' . $event->title . '.';
+    } else {
+        if (!is_null($event->capacity) && $event->registered_count >= $event->capacity) {
+            return back()->with('error', 'This event has already reached full capacity.');
+        }
+
+        $event->increment('registered_count');
+        $joinedIds[] = $event->id;
+        $request->session()->put($sessionKey, array_unique($joinedIds));
+        $message = 'You have joined ' . $event->title . '.';
+    }
+
+    return back()->with('success', $message);
+    }
 }

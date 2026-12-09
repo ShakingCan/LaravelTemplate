@@ -2,7 +2,40 @@
 @section('title', 'Events & Calendar')
 
 @push('styles')
-<style>
+<style> 
+.join-toggle-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.join-toggle-btn.is-join {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.join-toggle-btn.is-join:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.join-toggle-btn.is-cancel {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.join-toggle-btn.is-cancel:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+.join-toggle-btn:disabled {
+    background-color: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
     .student-events-header {
         margin-bottom: 24px;
     }
@@ -524,10 +557,26 @@
                             </div>
                         </div>
 
-                        <div class="student-card-footer">
-                            <span style="font-weight: 700; color: #4b5563;">{{ $event->code ?? 'EVT-' . $event->id }}</span>
-                            <span>View Only</span>
-                        </div>
+                       @php
+    $joinedEventIds = session('student_joined_events_' . auth()->id(), []);
+    $isJoined = in_array($event->id, $joinedEventIds, true);
+    $isFull = !$isJoined && !is_null($event->capacity) && ($event->registered_count ?? 0) >= $event->capacity;
+@endphp
+
+<div class="student-card-footer">
+    <span style="font-weight: 700; color: #4b5563;">{{ $event->code ?? 'EVT-' . $event->id }}</span>
+
+    <form action="{{ route('student.events.toggle-join', $event->id) }}" method="POST" style="margin: 0;">
+        @csrf
+        @if ($isJoined)
+            <button type="submit" class="join-toggle-btn is-cancel">Cancel</button>
+        @elseif ($isFull)
+            <button type="button" class="join-toggle-btn" disabled>Full</button>
+        @else
+            <button type="submit" class="join-toggle-btn is-join">Join</button>
+        @endif
+    </form>
+</div>
                     </div>
                 </article>
             @empty

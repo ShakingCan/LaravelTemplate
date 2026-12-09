@@ -25,8 +25,8 @@
     </div>
 
     @include('partials.stats', ['stats' => [
-        'Student ID' => $profile?->student_number ?? 'Not Set',
-        'Membership Status' => $profile?->student_status ?? 'Active',
+        'Events joined' => $profile?->student_number ?? 'Not Set',
+        'Upcoming events' => $profile?->student_status ?? 'Active',
         'Live Announcements' => $liveAnnouncements ?? $announcements->count(),
         'Shared Documents' => $totalDocuments ?? $documents->count(),
     ]])

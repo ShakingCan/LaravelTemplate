@@ -33,7 +33,7 @@
             align-items: center;
             padding: 16px 40px;
             background-color: #ffffff;
-            border-bottom: 1px solid #e5e7eb;
+            
             background: linear-gradient(180deg, #ffffff 0%, #f0f5ff 50%, #eff6ff 100%);
         }
 
@@ -101,7 +101,7 @@
             left: 0;
             right: 0;
             height: 5px;
-            background-color: #2563eb;
+            background-color: #2c6cf7;
         }
 
         .card-brand {

@@ -89,6 +89,9 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     
     Route::put('/student-member-profile/{id}', [StudentMemberProfileController::class, 'update'])
     ->name('members.update');
+
+   Route::post('/events/{event}/toggle-join', [StudentEventController::class, 'toggleJoin'])
+    ->name('events.toggle-join');
 });
 
 
